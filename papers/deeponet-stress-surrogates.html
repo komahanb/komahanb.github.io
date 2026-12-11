@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Full-Field Stress Surrogates for Parametric Design Using Deep Operator Networks and PyAnsys</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="Komahan Boopathy: computational aerosciences for optimization under uncertainty.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Condensed:wght@500;600;700&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&family=IBM+Plex+Mono:wght@400;500;600&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400&display=swap">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/skin.js"></script>
+</head>
+<body>
+<header class="top"><div class="wrap"><a class="brand" href="../index.html">Komahan Boopathy</a><nav class="nav" aria-label="Site"><a href="../index.html">Home</a><a href="../philosophy.html">Philosophy</a><a href="../research.html">Research</a><a href="../publications.html" aria-current="page">Publications</a><a href="../projects.html">Projects</a><a href="../cv.html">CV</a></nav></div></header>
+<main>
+
+<section class="page-hero"><div class="wrap paper-head">
+  <figure class="fig"><img src="../assets/img/2027-deeponet-stress-surrogates-cover.png" alt="Von Mises stress in a hook from finite element analysis and from the DeepONet ensemble, with the signed error between them"><figcaption>The hook test case 151, projected onto the <i>x</i>&ndash;<i>y</i> plane: the von Mises stress from finite element analysis (a), the DeepONet ensemble prediction (b) and the signed error as a percentage of the finite element peak (c).</figcaption></figure>
+  <div style="display:grid; gap:14px; min-width:0">
+    <p><a href="../publications.html">&larr; Publications</a> &nbsp; <span class="badge badge--conference">Conference paper</span> <span class="muted" style="font-family: var(--mono)">2027</span></p>
+    <h1 style="font-size: clamp(1.6rem, 3.2vw, 2.3rem)">Full-Field Stress Surrogates for Parametric Design Using Deep Operator Networks and PyAnsys</h1>
+    <p>S. N. Babu and <strong>K. Boopathy</strong></p>
+    <p class="muted">AI/ML for Materials, Structures and Optimization II, AIAA SciTech 2027 Forum, Orlando, Florida, Jan 2027</p>
+    <p class="muted">To appear in the conference proceedings.</p>
+  </div>
+</div></section>
+<section class="band band--a"><div class="wrap"><div class="paper-body prose" style="max-width: 820px"><p>In three-dimensional finite element analysis, each new set of geometric and loading parameters requires a new solution, which makes uncertainty quantification, optimization and design-space exploration expensive, as they demand hundreds to thousands of evaluations. To address this challenge, this paper evaluates deep operator network surrogates that map these parameters and spatial coordinates to stress fields. The surrogates are non-intrusive, since they require only these parameters and the coordinates and stresses at the mesh nodes from a commercial solver. A PyAnsys workflow that decouples the solver from a shared training pipeline is presented. The approach is demonstrated on a two-dimensional plate with a hole and a three-dimensional hook, in both of which the mesh changes in accordance with the geometric parameters. For the plate, a geometry-aware DeepONet trunk reduces the maximum peak-stress error by an order of magnitude over a geometry-unaware one. On test cases excluded from training and model selection, the DeepONet ensemble predicts the peak stress of the plate with a mean error of 0.15% and its stress field with a relative <i>L</i><sub>2</sub> error of 0.59%. For the hook, the ensemble predicts the peak stress with a mean error of 1.57% and the stress field with a relative <i>L</i><sub>2</sub> error of 6.00%. Gaussian process regression predicts the peak stress more accurately but provides no stress field. A proper orthogonal decomposition reduced-order model on a fixed grid provides the field, but with an error 6 to 17 times higher than that of the DeepONet ensemble.</p></div></div></section>
+<section class="band band--b"><div class="wrap"><nav class="pager" aria-label="More papers"><a href="graph-structured-time-integration.html"><small>Newer</small>Graph Structured Time Integration and Sensitivity Analysis for Physics Constrained Design Optimizations</a><a href="ssgm-ouu-canadarm.html"><small>Older</small>Semi-Intrusive Stochastic Galerkin Finite Element Method for Adjoint-Based Optimization Under Uncertainty</a></nav></div></section>
+
+</main>
+<footer class="foot"><div class="wrap"><span>&copy; 2026 Komahan Boopathy</span><span><a href="https://scholar.google.com/citations?hl=en&amp;user=YLg4R3sAAAAJ" target="_blank" rel="noopener">Google Scholar</a> &middot; <a href="https://github.com/komahanb" target="_blank" rel="noopener">GitHub</a> &middot; <a href="https://youtube.com/@komahanboopathy" target="_blank" rel="noopener">YouTube</a></span></div></footer>
+</body>
+</html>
