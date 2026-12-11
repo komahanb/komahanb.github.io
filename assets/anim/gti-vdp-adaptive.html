@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Adaptive selection of schemes: the Van der Pol oscillator</title>
+<style>
+html,body{margin:0;height:100%;background:#EEF1F5;overflow:hidden}
+#stage{position:absolute;left:0;top:0;width:1832px;height:718px;transform-origin:0 0}
+#stage iframe{position:absolute;border:0;background:transparent}
+</style></head><body>
+<div id="stage">
+<iframe src="gti-vdp-march.html" title="Mass, spring and damper, the march of q and the step sizes, and the phase portrait" style="left:20px;top:20px;width:1792px;height:678px" scrolling="no"></iframe>
+<iframe src="gti-vdp-selection.html" title="The solver's selection of the scheme at each step" style="left:1129px;top:302px;width:683px;height:396px" scrolling="no"></iframe>
+</div>
+<script>
+function fit(){var k=Math.min(innerWidth/1832,innerHeight/718);document.getElementById('stage').style.transform='scale('+k+')'}
+addEventListener('resize',fit);fit();
+</script>
+</body></html>
