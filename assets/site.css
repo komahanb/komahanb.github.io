@@ -847,38 +847,3 @@ html[data-skin="gatech"] .btn { background: #003057; border-color: #003057; colo
 html[data-skin="gatech"] .btn--quiet { background: transparent; color: #003057; }
 html[data-skin="gatech"] .foot { background: #003057; color: #e8e2c8; border-top: 3px solid #b3a369; }
 html[data-skin="gatech"] .foot a { color: #b3a369; }
-
-/* Home hero: the introduction on the left, the sections of the site as animated tiles on the right. */
-.hero__split { display: grid; grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr); gap: clamp(24px, 4vw, 52px); align-items: center; }
-.hero__split .hero__grid { grid-template-columns: minmax(0, 1fr); justify-items: start; gap: 18px; }
-.hero__split .hero__portrait { width: clamp(112px, 10vw, 148px); }
-.hero .eyebrow { text-align: left; }
-@media (max-width: 1020px) { .hero__split { grid-template-columns: minmax(0, 1fr); } }
-.ht-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
-.ht { flex: none; }
-.ht--wide { grid-column: 1 / -1; }
-.ht .tile-art { aspect-ratio: 16 / 9; }
-.ht--wide .tile-art { aspect-ratio: 32 / 9; }
-.ht__t { display: block; padding: 8px 12px 10px; font-weight: 600; font-size: .95rem; line-height: 1.3; }
-.card.ht:hover .ht__t, .card.ht:focus-visible .ht__t { color: var(--robust); }
-.card.ht:focus-visible { outline: 2px solid var(--robust); outline-offset: 2px; }
-@media (max-width: 420px) { .ht-grid { grid-template-columns: minmax(0, 1fr); } .ht--wide .tile-art { aspect-ratio: 16 / 9; } }
-
-@media (prefers-reduced-motion: no-preference) {
-  .ht--phil .ta-edge { stroke-dasharray: 5 4; animation: ht-flow 1.1s linear infinite; }
-  .ht--res .ta-disc { transform-box: fill-box; transform-origin: center; animation: ht-pulse 3.2s ease-in-out infinite; }
-  .ht--res circle:nth-of-type(2), .ht--res circle:nth-of-type(5) { animation-delay: -2.1s; }
-  .ht--res circle:nth-of-type(3), .ht--res circle:nth-of-type(6) { animation-delay: -1.05s; }
-  .ht--res .ta-x { transform-box: fill-box; transform-origin: center; animation: ht-spin 8s linear infinite; }
-  .ht--pub svg > circle { transform-box: fill-box; transform-origin: center; animation: ht-rise 5s ease-in-out infinite; animation-delay: calc(var(--i) * .18s); }
-  .ht--proj .ta-node { animation: ht-lit 6s step-end infinite; animation-delay: calc(var(--i) * 1.5s - 6s); }
-  .ht--proj .ta-t { animation: ht-lit-t 6s step-end infinite; animation-delay: calc(var(--i) * 1.5s - 6s); }
-  .ht--cv .ta-h, .ht--cv .ta-l { stroke-dasharray: 100; animation: ht-write 6s ease-in-out infinite; animation-delay: calc(var(--i) * .35s); }
-}
-@keyframes ht-flow { to { stroke-dashoffset: -9; } }
-@keyframes ht-pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.14); } }
-@keyframes ht-spin { to { transform: rotate(360deg); } }
-@keyframes ht-rise { 0% { opacity: 0; transform: translateY(10px); } 14%, 78% { opacity: 1; transform: none; } 92%, 100% { opacity: 0; transform: translateY(-4px); } }
-@keyframes ht-lit { 0% { fill: var(--robust); } 25%, 100% { fill: var(--card); } }
-@keyframes ht-lit-t { 0% { fill: var(--on-robust); } 25%, 100% { fill: var(--ink); } }
-@keyframes ht-write { 0% { stroke-dashoffset: 100; } 35%, 85% { stroke-dashoffset: 0; } 100% { stroke-dashoffset: 100; } }
