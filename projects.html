@@ -3,69 +3,125 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Projects</title>
+<title>Computational Projects</title>
 <meta name="claude:viewport-fit-sides" content="cover">
-<meta name="description" content="Komahan Boopathy: computational aerosciences for optimization under uncertainty.">
+<meta name="description" content="Computational Projects of Komahan Boopathy: simulators and applications built on one simulation framework, each with its recorded results.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Condensed:wght@500;600;700&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&family=IBM+Plex+Mono:wght@400;500;600&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400&display=swap">
 <link rel="stylesheet" href="assets/site.css">
+<link rel="stylesheet" href="assets/projects.css">
 <script src="assets/skin.js"></script>
 </head>
 <body>
 <header class="top"><div class="wrap"><a class="brand" href="index.html">Komahan Boopathy</a><nav class="nav" aria-label="Site"><a href="index.html">Home</a><a href="philosophy.html">Philosophy</a><a href="research.html">Research</a><a href="publications.html">Publications</a><a href="projects.html" aria-current="page">Projects</a><a href="cv.html">CV</a></nav></div></header>
-<main>
-
+<main class="cp">
 <section class="page-hero"><div class="wrap">
   <p class="eyebrow">Projects</p>
-  <h1>Projects</h1>
-  <p class="lede">Simulators that a reader can open in the browser, each built on the same simulation infrastructure as the research. Each one designs a vehicle from its control points, explains its model in a guide, and replays flights recorded by the program. Running a new flight sends the setup to the machine where the programs run, which only readers with access to that machine can do.</p>
+  <h1>Computational Projects</h1>
+  <p class="lede">Simulators and applications built on one simulation framework, from an aircraft and a spacecraft to a helicopter rotor, an aeroelastic wing section, a cantilever, a decaying vortex and a nonlinear oscillator. They share its Newton solvers and, for time-dependent problems, its time integrators. Where an application computes derivatives, they come from tangents, adjoints or constraint multipliers.</p>
+  <p class="byline">By <span id="author"></span> &middot; updated <span id="updated"></span></p>
+  <p class="hero-note">Every picture and result shown here comes from recorded output. Each application opens on this website with its recorded results, and running a new case needs the owner&rsquo;s solver service.</p>
+  <nav class="sect" aria-label="Sections of the page"><a href="#start-h">Start with a question</a><a href="#applications">Applications</a><a href="#studies">Studies</a><a href="#runs">Runs</a><a href="#glossary-h">Glossary</a><a href="#technical">Technical details</a></nav>
 </div></section>
 
-<section class="band band--a" id="flight-simulator"><div class="wrap">
-  <div class="split split--wide-left">
-    <figure class="fig fig--drawn"><a href="flight-simulator/" target="_blank" rel="noopener" aria-label="Open Flight Simulator A"><svg class="dr dr-fs" viewBox="0 0 480 220" role="img" aria-label="A light aircraft flying the phugoid: its height rises and falls slowly about the trimmed height after a brief nudge of the elevator">
-  <line class="grid" x1="40" y1="40" x2="40" y2="196"/><line class="grid" x1="110" y1="40" x2="110" y2="196"/><line class="grid" x1="180" y1="40" x2="180" y2="196"/><line class="grid" x1="250" y1="40" x2="250" y2="196"/><line class="grid" x1="320" y1="40" x2="320" y2="196"/><line class="grid" x1="390" y1="40" x2="390" y2="196"/><line class="grid" x1="460" y1="40" x2="460" y2="196"/><line class="grid" x1="40" y1="196" x2="460" y2="196"/>
-  <line class="fs-trim" x1="40" y1="128" x2="460" y2="128"/>
-  <path class="fs-path" id="fs-phugoid" d="M40 128 L44 122 L48 116.2 L52 110.6 L56 105.5 L60 100.8 L64 96.7 L68 93.2 L72 90.3 L76 88.1 L80 86.7 L84 86 L88 86.1 L92 86.8 L96 88.3 L100 90.5 L104 93.2 L108 96.6 L112 100.4 L116 104.6 L120 109.2 L124 114.1 L128 119.1 L132 124.2 L136 129.3 L140 134.2 L144 139 L148 143.6 L152 147.8 L156 151.6 L160 154.9 L164 157.7 L168 159.9 L172 161.6 L176 162.6 L180 163 L184 162.8 L188 162 L192 160.7 L196 158.7 L200 156.3 L204 153.4 L208 150.1 L212 146.5 L216 142.6 L220 138.6 L224 134.4 L228 130.1 L232 125.9 L236 121.8 L240 117.8 L244 114.1 L248 110.7 L252 107.7 L256 105 L260 102.8 L264 101 L268 99.8 L272 99 L276 98.8 L280 99.1 L284 99.9 L288 101.2 L292 102.9 L296 105 L300 107.5 L304 110.3 L308 113.4 L312 116.6 L316 120.1 L320 123.6 L324 127.1 L328 130.6 L332 134 L336 137.3 L340 140.3 L344 143.1 L348 145.5 L352 147.7 L356 149.4 L360 150.8 L364 151.7 L368 152.2 L372 152.3 L376 151.9 L380 151.2 L384 150 L388 148.5 L392 146.7 L396 144.5 L400 142.1 L404 139.5 L408 136.8 L412 133.9 L416 130.9 L420 128 L424 125.1 L428 122.3 L432 119.6 L436 117.2 L440 114.9 L444 112.9 L448 111.2 L452 109.8 L456 108.8 L460 108.1"/>
-  <g class="fs-static" transform="translate(135 82) rotate(-2)"><path class="fs-plane" d="M-18 0 Q-6 -3.4 12 -2.2 Q17 -1.2 18 0 Q17 1.4 12 2 Q-6 2.6 -18 1.2 Z"/><path class="fs-plane" d="M-18 0.4 L-21 -7 L-16.5 -7 L-12 -0.6 Z"/><path class="fs-wing" d="M-2 -0.4 L4 -0.6"/></g>
-  <g class="fs-moving"><path class="fs-plane" d="M-18 0 Q-6 -3.4 12 -2.2 Q17 -1.2 18 0 Q17 1.4 12 2 Q-6 2.6 -18 1.2 Z"/><path class="fs-plane" d="M-18 0.4 L-21 -7 L-16.5 -7 L-12 -0.6 Z"/><path class="fs-wing" d="M-2 -0.4 L4 -0.6"/><animateMotion dur="12s" repeatCount="indefinite" rotate="auto"><mpath href="#fs-phugoid"/></animateMotion></g>
-  <text class="t-m" x="40" y="212">distance flown</text><text class="t-m" x="460" y="212" text-anchor="end">a phugoid after a nudge of the elevator</text>
-  <text class="t-m" x="44" y="142">trimmed height</text>
-  <g transform="translate(330 24)"><text class="t-m" x="0" y="0">wing, plan view</text>
-    <path class="fs-cpoly" d="M0 18 L28 14 L56 14 L84 14 L112 18 M0 34 L28 36 L56 38 L84 36 L112 34 M0 18 V34 M28 14 V36 M56 14 V38 M84 14 V36 M112 18 V34"/>
-    <g class="fs-cp"><circle cx="0" cy="18" r="2.6"/><circle cx="28" cy="14" r="2.6"/><circle cx="56" cy="14" r="2.6"/><circle cx="84" cy="14" r="2.6"/><circle cx="112" cy="18" r="2.6"/><circle cx="0" cy="34" r="2.6"/><circle cx="28" cy="36" r="2.6"/><circle cx="56" cy="38" r="2.6"/><circle cx="84" cy="36" r="2.6"/><circle cx="112" cy="34" r="2.6"/></g></g>
-</svg></a></figure>
-    <div class="prose">
-      <h2>Flight Simulators A and B</h2>
-      <p>The flight simulators design a light aircraft and fly it. The wing, the tailplane and the fin are NURBS surfaces, and the fuselage is a series of exact circular sections. Moving a control point updates the mass, the centre of mass and the static margin at once.</p>
-      <p>The two pages fly the same aircraft at two levels of fidelity. Flight Simulator A flies it as one rigid body. Flight Simulator B flies the airframe and its four control surfaces, the elevator, the rudder and the two ailerons, as rigid bodies on hinges, each turned by a servo, so that it also reports the hinge moments and the work of the servos.</p>
-      <p>Each flight starts in trim, which an optimization finds as the pitch, elevator deflection and thrust at which nothing accelerates. The equations of motion are then integrated in time, by default by a fourth-order diagonally implicit Runge&#8211;Kutta method.</p>
-      <p>Its missions lead through flight dynamics. They cover the phugoid and its period against Lanchester&#8217;s estimate, the short-period mode and the linearity of a larger disturbance. They also cover the elevator&#8217;s control of speed and height, a centre of mass behind the neutral point, a bank that does not undo itself and a kick of the rudder.</p>
-      <div class="btns"><a class="btn" href="flight-simulator/" target="_blank" rel="noopener">Open Flight Simulator A</a><a class="btn btn--quiet" href="flight-simulator-b/" target="_blank" rel="noopener">Open Flight Simulator B</a></div>
-    </div>
-  </div>
+<section class="band band--a" aria-labelledby="start-h"><div class="wrap">
+<div class="band__head"><h2 id="start-h">Start with a question</h2><p class="hint" id="guides-note"></p></div>
+<div id="guides" class="guides"></div>
 </div></section>
 
-<section class="band band--b" id="satellite-simulator"><div class="wrap">
-  <div class="split split--wide-left">
-    <figure class="fig fig--drawn"><a href="satellite-simulator-b/" target="_blank" rel="noopener" aria-label="Open Satellite Simulator B"><svg class="dr dr-fs" viewBox="0 0 480 220" role="img" aria-label="A spacecraft on an inclined orbit about the Earth, its panels edge-on to its path">
-  <circle cx="240" cy="118" r="62" style="fill: color-mix(in srgb, var(--reliable) 14%, transparent); stroke: var(--reliable); stroke-width: 1.2"/>
-  <ellipse class="fs-trim" cx="240" cy="118" rx="62" ry="18"/>
-  <path class="fs-path" id="sat-orbit" d="M100 150 C100 70 380 40 380 86 C380 166 100 196 100 150 Z"/>
-  <g class="fs-static" transform="translate(128 100)"><rect class="fs-plane" x="-6" y="-5" width="12" height="10" rx="2"/><path class="fs-wing" d="M-22 0 H-8 M8 0 H22"/></g>
-  <g class="fs-moving"><rect class="fs-plane" x="-6" y="-5" width="12" height="10" rx="2"/><path class="fs-wing" d="M-22 0 H-8 M8 0 H22"/><animateMotion dur="14s" repeatCount="indefinite" rotate="auto"><mpath href="#sat-orbit"/></animateMotion></g>
-  <text class="t-m" x="240" y="122" text-anchor="middle">Earth</text>
-  <text class="t-m" x="40" y="212">an inclined orbit, the Earth's flattening turning its plane</text>
-</svg></a></figure>
-    <div class="prose">
-      <h2>Satellite Simulators A and B</h2>
-      <p>The satellite simulators design a spacecraft and fly it in orbit about the Earth. Each solar panel is a NURBS surface and the bus is a series of exact circular sections, with point masses for the thruster, the payload and the tip of a gravity-gradient boom. Moving a control point shows at once whether the spacecraft, pointed at the Earth, is stable in the gravity gradient.</p>
-      <p>The orbit feels the Earth&#8217;s flattening and a thin, free-molecular atmosphere. The attitude feels the gravity gradient, the air, three reaction wheels, the torquers and the thruster. A mission may lose a stretch of a panel, fail a control or stick it on, or thicken the air with a storm.</p>
-      <p>The two pages fly the same spacecraft at two levels of fidelity. Satellite Simulator A flies it as one rigid body, each wheel&#8217;s angular momentum known from its motor. Satellite Simulator B flies each reaction wheel as a body of its own on a revolute joint to the bus. Flying one mission on both pages checks one level of fidelity against the other.</p>
-      <div class="btns"><a class="btn" href="satellite-simulator-a/" target="_blank" rel="noopener">Open Satellite Simulator A</a><a class="btn btn--quiet" href="satellite-simulator-b/" target="_blank" rel="noopener">Open Satellite Simulator B</a></div>
-    </div>
-  </div>
+<section class="band band--b" aria-labelledby="applications"><div class="wrap">
+<div class="band__head"><h2 id="applications">Applications</h2></div>
+<div class="discover" role="search" aria-label="Find applications">
+<label class="f" for="q">Search applications
+<input type="search" id="q" placeholder="e.g. adjoint, phugoid, orbit, topology, DAE, finite volume" autocomplete="off" aria-describedby="logic"></label>
+<div id="facets-primary"></div>
+<details id="more" class="more"><summary>More filters: model, numerical methods, design type, evidence, availability</summary><div id="facets-more"></div></details>
+<p class="hint" id="logic">Checked values in one group widen the match to any of them. Groups and the search narrow it to all of them. The number beside a value counts the applications that have it under the other groups&rsquo; filters and the search.</p>
+</div>
+<div class="chips-active" id="chips" aria-label="Active filters"></div>
+<p class="count" id="count" aria-live="polite"></p>
+<p class="sr" id="status" role="status"></p>
+<div class="concepts" id="concepts" hidden></div>
+<div class="gallery" id="gallery" role="list"></div>
+<div class="empty" id="empty" hidden>
+<p>No application matches this combination.</p><p class="hint">Remove a filter above, or clear them all.</p>
+<button type="button" id="reset">Clear the filters</button>
+</div>
+<p class="hint">Each picture was produced by the application itself, from its recorded results or the program&rsquo;s output. Its caption and &ldquo;How this picture was made&rdquo; say which, and when it was captured.</p>
 </div></section>
 
+<section class="band band--a" aria-labelledby="studies"><div class="wrap">
+<div class="band__head"><h2 id="studies">Studies</h2>
+<p>A study is an experiment plan: a scientific question and a configuration for one application. Saving one runs nothing. It is not submitted to the service, and its configuration is not checked against the application&rsquo;s declared entries. A study plans a run in the application, or records what you intend to compare.</p></div>
+<p class="note warn"><b>Stored in this browser only.</b> Studies are not uploaded or shared, and clearing your site data removes them. Download or copy the JSON to keep them.</p>
+<form class="form" id="study-form" novalidate>
+<label class="f">Application
+<select id="st-app" required></select></label>
+<label class="f">Study type
+<select id="st-type" required></select></label>
+<label class="f wide">Question
+<input type="text" id="st-question" maxlength="2000" required placeholder="e.g. How does the period of the phugoid change with the speed?"></label>
+<label class="f wide">Configuration (a JSON object, its entries named as the application declares them)
+<textarea id="st-config" spellcheck="false" aria-describedby="st-config-hint">{}</textarea></label>
+<p class="hint wide" id="st-config-hint"></p>
+<div class="wide bar"><button type="submit" class="primary">Save study in this browser</button><span class="msg" id="st-msg" role="status"></span></div>
+</form>
+<div class="bar" id="st-tools">
+<button type="button" id="st-download">Download JSON</button>
+<button type="button" id="st-copy">Copy JSON</button>
+<label class="btn" for="st-import" tabindex="0" id="st-import-label">Import JSON&hellip;</label><input type="file" id="st-import" accept="application/json,.json" class="sr">
+<button type="button" id="st-clear" class="danger">Delete all local studies&hellip;</button>
+<span class="msg" id="st-io" role="status"></span>
+</div>
+<div id="st-confirm" class="confirm" hidden></div>
+<div id="st-list"></div>
+<details class="sec"><summary>Studies as JSON</summary><textarea id="st-out" readonly aria-label="Studies as JSON"></textarea></details>
+</div></section>
+
+<section class="band band--b" aria-labelledby="runs"><div class="wrap">
+<div class="band__head"><h2 id="runs">Runs</h2>
+<p>Run records catalogued here, each identified by its application and run id. There are two kinds: <b>embedded examples</b>, whose results live in an application page, and <b>recorded solver output</b>, data extracted from a run&rsquo;s own output. Each record lists what it contains and what is missing. A lookup finds only these records, not a live service history.</p></div>
+<div class="filters">
+<label class="f" for="run-app">Application
+<select id="run-app"><option value="">All applications</option></select></label>
+<form id="lookup" class="bar" style="margin:0" novalidate>
+<label class="f" for="lk-id" style="flex:1">Look up a catalogued run (application and run id)
+<input type="text" id="lk-id" placeholder="run id, e.g. recorded-default" autocomplete="off"></label>
+<button type="submit">Find</button>
+</form>
+</div>
+<p class="msg" id="lk-msg" role="status"></p>
+<div class="scroll"><table id="run-table"><caption class="sr">Catalogued runs</caption>
+<thead><tr><th scope="col">Application</th><th scope="col">Run id</th><th scope="col">Kind of record</th><th scope="col">Status</th><th scope="col">Discretization</th><th scope="col">Results</th></tr></thead>
+<tbody></tbody></table></div>
+<p class="empty" id="run-empty" hidden>No catalogued runs for this application.</p>
+<div id="run-detail" tabindex="-1"></div>
+</div></section>
+
+<section class="band band--a" aria-labelledby="glossary-h"><div class="wrap">
+<div class="band__head"><h2 id="glossary-h">Glossary</h2>
+<p class="hint">Short definitions of the concepts used in the filters and cards. A term listed here is not a claim that every application uses it.</p></div>
+<dl class="gloss" id="glossary"></dl>
+</div></section>
+
+<section class="band band--b" aria-label="Technical details" id="technical"><div class="wrap">
+<details class="tech-flow">
+<summary>Technical details</summary>
+<div class="arch">
+<div><b>Application</b>A physical system and what its program declares: setup entries, study types and outputs.</div>
+<div><b>Study</b>An experiment plan: a question and a configuration. It refers to runs and never contains results.</div>
+<div><b>Run record</b>One catalogued execution: what is known of its configuration, versions and results, and what is missing.</div>
+</div>
+<p class="hint">Catalogue <span id="mv"></span>, taxonomy <span id="tv"></span>.</p>
+<h3 class="tech-h">Dates</h3>
+<p class="hint">Two dates are kept apart: the <b>capture date</b> of each picture, and the <b>check date</b>, when each application was last checked for this catalogue.</p>
+<div class="scroll"><table id="prov"><thead><tr><th scope="col">Application</th><th scope="col">Picture captured</th><th scope="col">Checked</th><th scope="col">Access</th></tr></thead><tbody></tbody></table></div>
+<h3 class="tech-h">Implementation notes</h3>
+<p class="hint">Every facet, value, alias and classification comes from one catalogue, so that a filter, a card and the glossary cannot disagree. Filter state is not stored in the address. Each picture keeps the provenance of its capture: the application, the view, the data and the method.</p>
+</details>
+</div></section>
+<script src="projects/data/manifest.js"></script>
+<script src="projects/data/runs.js"></script>
+<script src="assets/projects.js"></script>
 </main>
 <footer class="foot"><div class="wrap"><span>&copy; 2026 Komahan Boopathy</span><span><a href="https://scholar.google.com/citations?hl=en&amp;user=YLg4R3sAAAAJ" target="_blank" rel="noopener">Google Scholar</a> &middot; <a href="https://github.com/komahanb" target="_blank" rel="noopener">GitHub</a> &middot; <a href="https://youtube.com/@komahanboopathy" target="_blank" rel="noopener">YouTube</a></span></div></footer>
 </body>

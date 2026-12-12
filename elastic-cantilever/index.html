@@ -1,0 +1,681 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"/><meta content="width=device-width,initial-scale=1,viewport-fit=cover" name="viewport"/><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style><style> #run, #run-stop, #stop, #connect, #fs-run, #fs-stop, #fs-continue, [data-key="connector"], [data-key="run"], #conn-chip, #run-chip, #conn { display: none !important; }</style>
+</head><body>
+<title>Cantilever Topology Bench</title>
+<meta content="cover" name="claude:viewport-fit-sides"/>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&amp;family=IBM+Plex+Sans:wght@400;500;600&amp;family=STIX+Two+Text:ital,wght@0,400;0,600;1,400&amp;display=swap" rel="stylesheet"/>
+<link href="katex.min.css" rel="stylesheet"/>
+<link href="bench.css" rel="stylesheet"/>
+<style>
+.material-stage { display: grid; gap: 10px; }
+.material-stage canvas { width: 100%; max-width: 100%; height: auto; aspect-ratio: 880 / 470; display: block; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); }
+.ramp { display: flex; align-items: center; gap: 8px; font: 0.76rem var(--mono); color: var(--muted); }
+#fig-problem { max-width: 820px; margin: 0 auto; }
+.ramp .bar { width: 160px; max-width: 40vw; height: 10px; border-radius: 3px; border: 1px solid var(--line); }
+
+.sub-h { font: 600 0.95rem var(--sans); margin: 4px 0 0; color: var(--fg); }
+.cls { border-top: 1px solid var(--line); padding-top: 14px; display: grid; gap: 12px; min-width: 0; }
+.status { display: inline-block; font: 600 0.68rem var(--sans); letter-spacing: 0.07em; text-transform: uppercase; padding: 1px 8px; border-radius: 999px; margin-right: 6px; vertical-align: 1px; white-space: nowrap; }
+.status.user { color: var(--accent); background: var(--accent-soft); border: 1px solid var(--accent); }
+.status.add { color: var(--series-2); border: 1px dashed var(--series-2); }
+.fig-flow { max-width: 900px; margin: 0 auto; font: 12px var(--sans); }
+.fig-flow .box { fill: var(--panel); stroke: var(--fg); stroke-width: 1.2; }
+.fig-flow .box.law { stroke: var(--accent); stroke-width: 1.6; }
+.fig-flow .gone { fill: none; stroke: var(--faint); stroke-width: 1.2; stroke-dasharray: 3 4; }
+.sliders { display: flex; flex-wrap: wrap; gap: 8px 22px; font-size: 0.86rem; align-items: center; }
+.sliders label { display: inline-flex; gap: 8px; align-items: center; }
+.sliders input[type=range] { accent-color: var(--accent); width: 160px; max-width: 42vw; }
+.sliders output { font: 500 0.86rem var(--mono); min-width: 2.5em; }
+#f5-bars { width: 100%; height: auto; display: block; font: 11px var(--sans); }
+#f5-bars .b1 { fill: var(--series); }
+#f5-bars .b2 { fill: var(--series-2); }
+#f5-bars text { fill: var(--muted); }
+#f5-bars text.v { fill: var(--fg); font-family: var(--mono); }
+
+.images { display: grid; gap: 6px; border-top: 1px solid var(--line); padding-top: 10px; min-width: 0; }
+.images-h { font: 600 0.9rem var(--sans); }
+.images-limit { font: 0.78rem var(--mono); color: var(--faint); }
+.images p { margin: 0; text-align: justify; }
+</style>
+<style>
+.fam-top { position: sticky; top: 0; z-index: 20; background: var(--bg); padding-top: 6px; margin-top: -6px; }
+.fam-tabs { display: flex; gap: 2px; border-bottom: 1px solid var(--line); overflow-x: auto; scrollbar-width: thin; }
+.fam-tabs [role=tab] { font: 500 0.93rem var(--sans); padding: 10px 14px 9px; border: 0; border-bottom: 2px solid transparent; background: none; color: var(--muted); cursor: pointer; white-space: nowrap; border-radius: 6px 6px 0 0; }
+.fam-tabs [role=tab]:hover { color: var(--fg); background: var(--panel); }
+.fam-tabs [role=tab][aria-selected=true] { color: var(--fg); border-bottom-color: var(--accent); font-weight: 600; }
+.fam-tabs [role=tab]:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.fam-status { display: flex; flex-wrap: wrap; gap: 6px 8px; padding: 8px 0 4px; font-size: 0.78rem; }
+.chip { display: inline-flex; gap: 6px; align-items: baseline; border: 1px solid var(--line); border-radius: 999px; padding: 2px 10px; background: var(--panel); color: var(--muted); max-width: 100%; }
+.chip > span:first-child { text-transform: uppercase; letter-spacing: 0.06em; font-size: 0.68rem; font-weight: 600; }
+.chip b { font-weight: 600; color: var(--fg); overflow: hidden; text-overflow: ellipsis; }
+.chip[data-tone=ok] { border-color: var(--ok); } .chip[data-tone=ok] b { color: var(--ok); }
+.chip[data-tone=warn] { border-color: var(--warn); } .chip[data-tone=warn] b { color: var(--warn); }
+.chip[data-tone=info] { border-color: var(--accent); } .chip[data-tone=info] b { color: var(--accent); }
+.fam-panel { display: grid; gap: 24px; min-width: 0; }
+.fam-panel[hidden] { display: none !important; }
+.lede { font-size: 1.02rem; color: var(--fg); text-align: justify; hyphens: auto; margin: 0; max-width: 78ch; }
+.prose p, .prose li { text-align: justify; hyphens: auto; }
+.prose p { margin: 0; max-width: 80ch; }
+.prose { display: grid; gap: 12px; }
+.ov { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 24px; align-items: start; }
+@media (max-width: 820px) { .ov { grid-template-columns: minmax(0, 1fr); } }
+.cover { margin: 0; display: grid; gap: 8px; }
+.cover img, .cover canvas { width: 100%; height: auto; display: block; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); }
+.cover figcaption { font-size: 0.84rem; color: var(--muted); text-align: justify; }
+.cbar { display: flex; align-items: center; gap: 8px; font: 0.76rem var(--mono); color: var(--muted); flex-wrap: wrap; }
+.cbar .bar { width: 180px; max-width: 45vw; height: 10px; border-radius: 3px; border: 1px solid var(--line); }
+.badge { display: inline-block; font: 600 0.66rem var(--sans); letter-spacing: 0.07em; text-transform: uppercase; padding: 1px 8px; border-radius: 999px; vertical-align: 2px; white-space: nowrap; border: 1px solid var(--line); color: var(--muted); }
+.badge.rec { border-color: var(--muted); }
+.badge.cur { color: var(--accent); border-color: var(--accent); }
+.badge.ana { color: var(--series-2); border: 1px dashed var(--series-2); }
+.badge.na { color: var(--warn); border-color: var(--warn); }
+.badge.todo { color: var(--warn); border: 1px dashed var(--warn); }
+.quick { margin: 0; padding-left: 1.3em; display: grid; gap: 6px; }
+.quick li { text-align: justify; }
+.questions { display: grid; gap: 10px; }
+.q { border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 12px; align-items: center; background: var(--panel); }
+.q .qt { font-weight: 600; font-size: 0.93rem; }
+.q .qd { grid-column: 1; font-size: 0.82rem; color: var(--muted); text-align: justify; }
+.q button { grid-row: 1 / span 2; grid-column: 2; }
+@media (max-width: 520px) { .q { grid-template-columns: minmax(0, 1fr); } .q button { grid-row: auto; grid-column: 1; justify-self: start; } }
+.notice { border-left: 3px solid var(--accent); background: var(--accent-soft); padding: 8px 12px; border-radius: 0 6px 6px 0; font-size: 0.88rem; text-align: justify; }
+.notice.warn { border-left-color: var(--warn); background: transparent; border: 1px solid var(--warn); border-left-width: 3px; }
+.ask { font-style: italic; color: var(--muted); font-size: 0.88rem; }
+details.prov { border: 1px solid var(--line); border-radius: 8px; padding: 8px 12px; background: var(--panel); }
+details.prov > summary { cursor: pointer; font-weight: 600; font-size: 0.88rem; }
+details.prov[open] > summary { margin-bottom: 8px; }
+details.prov p, details.prov li { font-size: 0.86rem; text-align: justify; }
+.kv { border-collapse: collapse; font-size: 0.86rem; width: 100%; }
+.kv th, .kv td { border-bottom: 1px solid var(--line); padding: 5px 8px; text-align: left; vertical-align: top; }
+.kv th { font-weight: 600; color: var(--muted); font-size: 0.76rem; text-transform: uppercase; letter-spacing: 0.05em; }
+.kv td.n { font-family: var(--mono); text-align: right; white-space: nowrap; }
+.tabwrap { overflow-x: auto; max-width: 100%; }
+.applied { font-size: 0.86rem; }
+.mini-h { font: 600 0.82rem var(--sans); text-transform: uppercase; letter-spacing: 0.07em; color: var(--muted); margin: 0; }
+a { color: var(--accent); }
+@media (max-width: 640px) { .fam-top { position: static; } .fam-status { font-size: 0.74rem; } }
+.page > * { min-width: 0; }
+.prose { align-content: start; }
+
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.cover .ramp{margin:0}</style>
+<div class="page">
+<header>
+<h1>Cantilever topology bench</h1>
+<p class="sub">Place a fixed amount of material in a clamped, end-loaded plate so that the load does the least work, and read why the design stopped where it did.</p>
+</header>
+<div class="fam-top">
+<nav aria-label="Application sections" class="fam-tabs" role="tablist"><button aria-controls="p-overview" data-tab="overview" id="t-overview" role="tab" type="button">Overview</button><button aria-controls="p-setup" data-tab="setup" id="t-setup" role="tab" type="button">Set up</button><button aria-controls="p-run" data-tab="run" id="t-run" role="tab" type="button">Run</button><button aria-controls="p-results" data-tab="results" id="t-results" role="tab" type="button">Results</button><button aria-controls="p-guide" data-tab="guide" id="t-guide" role="tab" type="button">Guide</button></nav>
+<div aria-live="polite" class="fam-status" role="status"><span class="chip" data-key="showing"><span>Showing</span><b>Recorded example</b></span><span class="chip" data-key="settings"><span>Settings</span><b>—</b></span><span class="chip" data-key="connector"><span>Service</span><b>reaching…</b></span><span class="chip" data-key="setup"><span>Setup</span><b>checking…</b></span><span class="chip" data-key="run"><span>Run</span><b>none yet</b></span></div>
+</div>
+<div aria-labelledby="t-overview" class="fam-panel" hidden="" id="p-overview" role="tabpanel" tabindex="0">
+<section aria-labelledby="ov-h" class="card">
+<h2 class="sr" id="ov-h">Overview</h2>
+<div class="ov">
+<figure class="cover">
+<canvas aria-label="The density found by the recorded run over the 2 by 1 region, with the clamp on the left and the load on the right" height="470" id="cover" role="img" width="880"></canvas>
+<div class="ramp"><span>ρ = 0</span><div class="bar" id="cover-ramp"></div><span>ρ = 1</span></div>
+<figcaption><span class="badge rec">Recorded example</span> Density ρ found by the program at its defaults: an 8 × 4 analysis mesh, a 4 × 2 design mesh, fraction 0.4, BFGS, 45 design iterates, ended stationary with J = 242.60 and Λ = 773.35. Sampled at 40 × 20 cell centres and drawn by this page; clamp at left, load on the band at right. This coarse design is a demonstration, not a converged or manufacturable layout.</figcaption>
+</figure>
+<div class="prose">
+<p class="lede">A 2 × 1 plate is clamped on its left edge and pushed down at the middle of its right edge. The program chooses where a fixed share of the plate is solid so that the load does the least work (the compliance). At equilibrium that work is <b>twice the strain energy</b> stored in the plate, so less work means a stiffer plate.</p>
+<p>The density is a degree-2 spline field with one coefficient per design-mesh function, each between 0 and 1. One Lagrangian gives the design and its multipliers; Results shows the density, the convergence of J and stationarity, and the Karush–Kuhn–Tucker test that ended the run.</p>
+<h3 class="mini-h">Quick start</h3>
+<ol class="quick">
+<li>Choose a question below. <b>Set it up</b> fills in the setup; nothing runs.</li>
+<li>Check the entries in <a data-goto="setup" href="#setup">Set up</a>. Invalid values are marked and block Run.</li>
+<li>Press Run on <a data-goto="run" href="#run">Run</a>. Results update while it runs and show the run in place of the recorded example.</li>
+</ol>
+<p class="small muted">Running needs the solver service. At the defaults a run of 45 iterates took 133 s on the machine (a recorded timing).</p>
+</div>
+</div>
+</section>
+<section aria-labelledby="ovq-h" class="card">
+<h2 id="ovq-h">Questions to try</h2>
+<p class="small muted">Each question starts from the program's defaults and changes only the entries named. It does not run.</p>
+<div class="questions" id="ov-questions"></div>
+</section></div>
+<div aria-labelledby="t-setup" class="fam-panel" hidden="" id="p-setup" role="tabpanel" tabindex="0">
+<section aria-labelledby="plan-h" class="card">
+<div class="row"><h2 class="grow" id="plan-h">What a run with this setup does</h2><button class="plain" id="reset" type="button">Defaults</button><button class="plain" data-goto="run" type="button">Go to Run</button></div>
+<p class="notice" hidden="" id="setup-applied"></p>
+<p class="body" id="plan-top" style="margin:0"></p>
+<p class="small muted" style="margin:0">Editing entries never starts a run. The Lagrangian behind each entry is explained in <a data-goto="guide" href="#guide">Guide</a>.</p>
+</section>
+<section aria-labelledby="s4" class="card">
+<div class="row"><h2 class="grow" id="s4">Setup</h2><span class="small muted" id="schema-source">the recorded entries</span></div>
+<p class="small muted">The program itself declares each entry below, with its bounds and meaning, and the service checks every value against that declaration. The drawing atop each group shows what its entries set: <code>spans</code> sets the analysis mesh and <code>material</code> the design mesh. At the defaults, a run of 45 iterates took 133 s on the machine.</p>
+<div class="groups" id="groups"></div>
+</section>
+</div>
+<div aria-labelledby="t-run" class="fam-panel" hidden="" id="p-run" role="tabpanel" tabindex="0">
+<section aria-labelledby="run-h" class="card">
+<div class="row"><h2 class="grow" id="run-h">Run</h2>
+<button class="plain" data-goto="setup" type="button">Edit setup</button>
+<button class="primary" disabled="" id="run">Run</button>
+<button class="plain" hidden="" id="run-stop">Stop</button></div>
+<div class="images" hidden="" id="images-box">
+<div class="row"><span class="images-h" id="images-h">Coarray images</span>
+<div aria-labelledby="images-h" class="toggles" id="images" role="radiogroup"></div>
+<span class="images-limit" id="images-limit"></span></div>
+<p class="small muted"><span class="badge na">not a speed-up</span> The program is also built with coarrays, and Run starts that build on as many images as you choose, up to the processors that the machine allows; with one image the service starts the serial build. Every image runs the same program, and image 1 alone prints the log and writes the records. The images do not yet divide the work: the direct solve factorizes each block whole on every image, so that each added image repeats the whole solve and contends for the same memory. A coarse run, with a 24 × 12 analysis mesh, a 4 × 2 design mesh and two iterates, took 31 s on one image, 35 s on two and 69 s on four, on a machine running nothing else; the runs on two and on four images reached the same second iterate as the run on one image, to 7 × 10<sup>−14</sup> of each recorded value.</p>
+</div>
+<progress hidden="" id="run-bar"></progress>
+<p id="run-said">Reaching the solver service…</p>
+<div id="run-out"></div>
+</section>
+</div>
+<div aria-labelledby="t-results" class="fam-panel" hidden="" id="p-results" role="tabpanel" tabindex="0">
+<p class="notice" id="results-source"></p>
+<section aria-labelledby="s5" class="card">
+<div class="row"><h2 class="grow" id="s5"><span id="mat-title">The material found</span></h2><span class="small muted" id="material-source"></span></div>
+<p class="notice warn" hidden="" id="mode-note"></p>
+<div class="facts" id="facts"></div>
+<figure class="material-stage">
+<canvas aria-label="The density found over the region, solid dark and void light" height="470" id="material" role="img" width="880"></canvas>
+<div class="row">
+<div class="toggles grow">
+<label><input checked="" id="show-points" type="checkbox"/> density coefficients</label>
+<label><input checked="" id="show-outline" type="checkbox"/> outline at ρ = ½</label>
+<label><input checked="" id="show-supports" type="checkbox"/> clamp and load</label>
+</div>
+<div class="ramp"><span>ρ = 0</span><div class="bar" id="ramp"></div><span>ρ = 1</span></div>
+</div>
+<figcaption><b>Figure 2.</b> <span id="rho-what">The density ρ that the design found</span>, sampled at the centres of 40 × 20 cells across the region, with y = 0 at the bottom. Each density coefficient appears as a dot whose area grows with its value: a filled dot rests on its upper bound (μ<sub>solid</sub> &gt; 0), a ring on its lower bound (μ<sub>void</sub> &gt; 0), and a half-tone dot lies between them. The outline traces ρ = ½ as a guide to the eye. It is <b>not a certified manufacturable boundary</b>: intermediate densities remain, and no filter, projection or minimum feature size is enforced.</figcaption>
+</figure>
+</section>
+<section aria-labelledby="s6" class="card">
+<div class="row"><h2 class="grow" id="s6">The design iterations</h2><span class="small muted" id="iter-source"></span></div>
+<p class="small muted">Equations (5)–(8) are in <a data-goto="guide" href="#guide">Guide</a>.</p>
+<p>The left chart plots <span class="m" data-tex="J">J</span> at each iterate; the right chart plots stationarity <span class="m" data-tex="\|\nabla J + A^{\mathsf T}\mu\|">‖∇J + Aᵀμ‖</span> on a logarithmic axis against the tolerance τ from (8). Stationarity does not fall at every iterate. It rises while the BFGS update is still learning the curvature, and it jumps whenever a density coefficient reaches or leaves a bound, because each change in the active set changes <span class="m" data-tex="A">A</span> and <span class="m" data-tex="\mu">μ</span>. Once the active set settles, the iteration converges superlinearly to τ. For this reason the iteration stops by the test (7), and not by how fast stationarity has fallen lately.</p>
+<div class="multiples"><div class="chart" id="J-chart"></div><div class="chart" id="S-chart"></div></div>
+<div id="refused"></div>
+</section>
+<section aria-labelledby="s7" class="card">
+<h2 id="s7">How the design found meets the four conditions</h2>
+<p>The first table reproduces the test (7) as the program printed it at the iterate where it stopped. The second evaluates the same conditions from the run's records for each kind of inequality, namely the volume, the lower bounds <span class="m" data-tex="-c_{ij} \le 0">−c_ij ≤ 0</span> and the upper bounds <span class="m" data-tex="c_{ij} - 1 \le 0">c_ij − 1 ≤ 0</span>, and compares each product with τ<sub>J</sub>.</p>
+<div class="scroll" id="stop"></div>
+<div class="scroll" id="kkt" style="margin-top:12px"></div>
+</section>
+<section aria-labelledby="s8" class="card">
+<h2 id="s8">The density coefficients</h2>
+<p class="small muted">Each row lists a density coefficient's value, Λ times the material it adds, the multipliers on its bounds, and the rate −∂J/∂c<sub>ij</sub> that condition (5) yields from them. With <code>hessian</code> = newton or <code>material_design</code> = rate the program also records the rate it computes directly, so that the two rates can be compared.</p>
+<details id="controls-box"><summary>The table of density coefficients</summary><div class="scroll" id="controls"></div></details>
+</section>
+</div>
+<div aria-labelledby="t-guide" class="fam-panel" hidden="" id="p-guide" role="tabpanel" tabindex="0">
+<section aria-labelledby="g0" class="card prose">
+<h2 id="g0">Reading guide</h2>
+<p>Sections 1–3 state the problem the program solves, the Lagrangian that pairs each law with its multiplier, and the test that stops the iteration. Results refers to equations (1)–(8) here. Two cautions apply throughout: the compliance J is the load's work, equal at equilibrium to twice the strain energy; and the ρ = ½ outline is a reading aid, not a certified manufacturable boundary, since the design mesh does not enforce a minimum feature size.</p>
+</section>
+<section aria-labelledby="s1" class="card">
+<h2 id="s1"><span class="no">1.</span>The design places material inside a region that never changes</h2>
+<p>This page places a given quantity of material inside a cantilever so that the load does the least work as the body deflects. One Lagrangian, made stationary, yields both the placement and the rate at which that work falls with each unit of material added. The body may occupy the rectangle <span class="m" data-tex="\Omega = [0, l] \times [0, h]">Ω = [0, l] × [0, h]</span>, with <span class="m" data-tex="l = 2,\ h = 1">l = 2, h = 1</span>, and the program states three kinds of field on it: the geometry, the material and the physics. The geometry is given. The physics is the displacement <span class="m" data-tex="(\xi, \eta)">(ξ, η)</span> that an elastic solid undergoes in plane stress, and the laws determine it. The material is the density <span class="m" data-tex="\rho">ρ</span>, which is 0 where the region is void and 1 where it is solid; releasing its pin turns the material into the design. A hole is then merely a part of the region where <span class="m" data-tex="\rho = 0">ρ = 0</span>. The region itself never changes, and the program therefore changes the topology without moving any boundary.</p>
+<p>A basis of degree-2 splines spans the region, and the density weights each spline function by one density coefficient <span class="m" data-tex="c_{ij}">c_ij</span>:</p>
+<div class="eqn"><span class="eq" data-tex="\rho(x, y) = \sum_{i,j} c_{ij}\, N_i\!\left(\tfrac{x}{l}\right) M_j\!\left(\tfrac{y}{h}\right), \qquad 0 \le c_{ij} \le 1 .">ρ(x, y) = Σ c_ij N_i(x/l) M_j(y/h), 0 ≤ c_ij ≤ 1</span><span class="no">(1)</span></div>
+<p>Here <span class="m" data-tex="N_i">N_i</span> and <span class="m" data-tex="M_j">M_j</span> are spline functions on <span class="m" data-tex="m">m</span> equal spans along x and <span class="m" data-tex="m/2">m/2</span> along y. These spans form the design mesh, and the entry <code>material</code> sets <span class="m" data-tex="m">m</span>; the entry <code>spans</code> sets the finer analysis mesh on which the solid is solved. Since the spline functions are never negative and sum to one, the bounds on the density coefficients confine <span class="m" data-tex="\rho">ρ</span> to [0, 1] everywhere. The material inherits its smoothness from its basis, and the program applies no filter. One span of the design mesh limits how finely ρ can vary, but it is <b>not an enforced minimum feature size</b>: the contour ρ = ½ of a spline field can still enclose members thinner than one span, and nothing certifies a manufacturable length scale. Stiffness follows the penalized law of solid isotropic material with penalization (SIMP), so an intermediate density, <span class="m" data-tex="0 &lt; \rho &lt; 1">0 &lt; ρ &lt; 1</span>, stiffens the body less than its share of material would suggest:</p>
+<div class="eqn"><span class="eq" data-tex="E(\rho) = E_{\min} + (1 - E_{\min})\,\rho^{3}, \qquad \nabla\!\cdot\boldsymbol{\sigma} = 0, \quad \boldsymbol{\sigma} = \frac{E(\rho)}{1-\nu^{2}} \begin{bmatrix} 1 &amp; \nu &amp; 0 \\ \nu &amp; 1 &amp; 0 \\ 0 &amp; 0 &amp; \tfrac{1-\nu}{2} \end{bmatrix} \boldsymbol{\varepsilon} .">E(ρ) = E_min + (1 − E_min) ρ³, div σ = 0, σ = E(ρ)/(1 − ν²) [plane stress] ε</span><span class="no">(2)</span></div>
+<figure class="fig">
+<svg aria-label="A rectangle 2 long and 1 deep, clamped along its left edge and loaded downward on a band about the middle of its right edge; dots mark the density coefficients" id="fig-problem" role="img" viewbox="0 0 760 316"></svg>
+<figcaption><b>Figure 1.</b> The cantilever's region. A clamp fixes the edge x = 0, ξ = η = 0. On x = l the load P pushes downward on a band of half-width δ = h/4 about the edge's middle, whatever the analysis mesh; no traction acts on the other faces. Dots mark the density coefficients at the default <code>material</code> = 4, each placed at its spline's Greville point, so that m + 2 functions lie along x and m/2 + 2 along y.</figcaption>
+</figure>
+</section>
+<section aria-labelledby="s2" class="card">
+<h2 id="s2"><span class="no">2.</span>The Lagrangian pairs every law with its multiplier</h2>
+<p>The objective <span class="m" data-tex="J">J</span> is the work that the load does as the body deflects. At equilibrium it equals the integral of <span class="m" data-tex="\boldsymbol{\sigma} : \boldsymbol{\varepsilon}">σ : ε</span> over the region, twice the strain energy that the body stores, so a smaller <span class="m" data-tex="J">J</span> means a stiffer body:</p>
+<div class="eqn"><span class="eq" data-tex="J = \int_{\Omega} \boldsymbol{\sigma} : \boldsymbol{\varepsilon}\; d\Omega = \int_{\Omega} \sigma_{xx}\,\xi_x + \sigma_{yy}\,\eta_y + \sigma_{xy}\,(\xi_y + \eta_x)\; d\Omega .">J = ∫ σ : ε dΩ</span><span class="no">(3)</span></div>
+<p>Each law that the solid obeys enters paired with its multiplier. Where the material's pin was released, a volume law and two bounds on each density coefficient now constrain the design:</p>
+<div class="eqn"><span class="eq" data-tex="L = J + \langle \lambda, r \rangle + \langle \lambda_l, r_l \rangle + \langle \lambda_0, r_0 \rangle + \Lambda \left( \int_{\Omega} \rho \, d\Omega - V_0 \right) + \sum_{i,j} \mu^{\mathrm{void}}_{ij} \left( 0 - c_{ij} \right) + \sum_{i,j} \mu^{\mathrm{solid}}_{ij} \left( c_{ij} - 1 \right) .">L = J + ⟨λ, r⟩ + ⟨λ_l, r_l⟩ + ⟨λ_0, r_0⟩ + Λ(∫ρ − V_0) + Σ μ_void(0 − c) + Σ μ_solid(c − 1)</span><span class="no">(4)</span></div>
+<p>In (4), <span class="m" data-tex="r">r</span> denotes the laws inside the region, <span class="m" data-tex="r_l">r_l</span> the load on x = l and <span class="m" data-tex="r_0">r_0</span> the clamp; <span class="m" data-tex="V_0 = f\,l\,h">V_0 = f l h</span> is the material available, and the entry <code>fraction</code> sets <span class="m" data-tex="f">f</span>. The multiplier <span class="m" data-tex="\Lambda \ge 0">Λ ≥ 0</span> measures how fast <span class="m" data-tex="J">J</span> falls for each unit of material added to <span class="m" data-tex="V_0">V_0</span>, and the multipliers <span class="m" data-tex="\mu \ge 0">μ ≥ 0</span> enforce the bounds. Making <span class="m" data-tex="L">L</span> stationary in the multipliers recovers the solid and its conditions; in the displacement it yields the adjoint; and in each density coefficient it yields the design's condition:</p>
+<div class="eqn"><span class="eq" data-tex="\frac{\partial J}{\partial c_{ij}} + \Lambda\, w_{ij} - \mu^{\mathrm{void}}_{ij} + \mu^{\mathrm{solid}}_{ij} = 0, \qquad w_{ij} = \int_{\Omega} N_i M_j \, d\Omega .">∂J/∂c_ij + Λ w_ij − μ_void,ij + μ_solid,ij = 0, w_ij = ∫ N_i M_j dΩ</span><span class="no">(5)</span></div>
+<p>Wherever <span class="m" data-tex="0 &lt; c_{ij} &lt; 1">0 &lt; c_ij &lt; 1</span>, therefore, <span class="m" data-tex="J">J</span> falls along <span class="m" data-tex="c_{ij}">c_ij</span> exactly as fast as <span class="m" data-tex="\Lambda">Λ</span> times the material that the coefficient adds, <span class="m" data-tex="-\partial J / \partial c_{ij} = \Lambda w_{ij}">−∂J/∂c_ij = Λ w_ij</span>. Where a coefficient rests on a bound, its multiplier measures how much more (solid) or less (void) the material there is worth than its share of <span class="m" data-tex="\Lambda">Λ</span>. With <code>material_design</code> = rate, a pin fixes every coefficient at the fraction in place of the bounds, and each pin's multiplier equals minus the rate at which <span class="m" data-tex="J">J</span> changes along that coefficient.</p>
+</section>
+<section aria-labelledby="s3" class="card">
+<h2 id="s3"><span class="no">3.</span>The iteration stops where the design meets the Karush–Kuhn–Tucker conditions</h2>
+<p>The library's design iteration finds the design. Each iterate solves the solid at the current design, one reverse sweep yields the gradient of <span class="m" data-tex="J">J</span>, and the BFGS update (or, with <code>hessian</code> = newton, the first-order expansion) supplies the curvature that a quadratic step uses under the linearized inequalities. Write the inequalities in (4) as <span class="m" data-tex="c(s) \le 0">c(s) ≤ 0</span>, with Jacobian <span class="m" data-tex="A">A</span> and multipliers <span class="m" data-tex="\mu">μ</span>. The design is stationary where it satisfies together the four conditions that Karush and Kuhn and Tucker stated:</p>
+<div class="eqn"><span class="eq" data-tex="\nabla J + A^{\mathsf T} \mu = 0, \qquad c \le 0, \qquad \mu \ge 0, \qquad \mu_k\, c_k = 0 \ \ \text{for every } k .">∇J + Aᵀμ = 0, c ≤ 0, μ ≥ 0, μ_k c_k = 0</span><span class="no">(6)</span></div>
+<p>The iteration decides when to stop from these conditions alone. At an accepted iterate that meets stationarity and feasibility, the program fits the design's multipliers by least squares over the inequalities active in the step, and the iteration ends once the design and these multipliers meet all four conditions, each within its own tolerance:</p>
+<div class="eqn"><span class="eq" data-tex="\left\| \nabla J + A^{\mathsf T} \mu \right\| &lt; \tau, \qquad \max_k c_k \le 10^{-12} \max\!\left( 1, \max_k |c_k| \right), \qquad \min_k \mu_k \left\| a_k \right\| &gt; -\tau, \qquad \max_k \left| \mu_k\, c_k \right| &lt; \tau_J ,">‖∇J + Aᵀμ‖ &lt; τ, max c ≤ 1e−12 max(1, max |c|), min μ_k ‖a_k‖ &gt; −τ, max |μ_k c_k| &lt; τ_J</span><span class="no">(7)</span></div>
+<div class="eqn"><span class="eq" data-tex="\tau = \epsilon_d \max\!\left( 1, \left\| \nabla J(s_1) \right\| \right), \qquad \tau_J = \epsilon_d \max\!\left( 1, \left| J(s_1) \right| \right) .">τ = ε_d max(1, ‖∇J(s_1)‖), τ_J = ε_d max(1, |J(s_1)|)</span><span class="no">(8)</span></div>
+<p>Here <span class="m" data-tex="a_k">a_k</span> is row k of <span class="m" data-tex="A">A</span>, <span class="m" data-tex="\epsilon_d">ε_d</span> is the minimizer's design tolerance, <span class="m" data-tex="10^{-10}">10⁻¹⁰</span> by default, and <span class="m" data-tex="s_1">s_1</span> is the first design. Each tolerance in (8) takes the units that its condition bears. Stationarity measures how fast <span class="m" data-tex="J">J</span> changes along the design, so the test compares it with the fraction ε<sub>d</sub> of the first gradient. A product <span class="m" data-tex="\mu_k c_k">μ_k c_k</span> contributes to <span class="m" data-tex="L - J = \mu \cdot c">L − J = μ · c</span> and so bears the units of <span class="m" data-tex="J">J</span>; the test compares it with the same fraction of the first objective. The product <span class="m" data-tex="\mu_k \|a_k\|">μ_k ‖a_k‖</span> is what multiplier k contributes to stationarity, so a negative multiplier that contributes less than τ cannot be told apart from zero at the precision that stationarity attains. When the design meets all four, the program prints them with their tolerances, and Results, under <i>How the design found meets the four conditions</i>, reproduces that statement. The entry <code>design_iterations</code> only guards against a problem that fails to converge. If the iteration reaches it, the program reports the last design it accepted with <code>ended</code> = most_iterates; the multipliers then belong to that iterate and do not measure rates of <span class="m" data-tex="J">J</span>, which they do only at a stationary point. At present ε<sub>d</sub> is a declared fraction. Deriving it from the error that the discretization leaves in <span class="m" data-tex="\nabla J">∇J</span> would refine the test naturally, since no iterate can be more stationary than its gradient is accurate.</p>
+</section>
+
+</div>
+<div data-stub="" hidden=""><h2 id="s9"><span class="no"></span><span class="badge todo"></span></h2><div class="chart" id="f3-chart" style="max-width:560px;width:100%;margin:0 auto"></div><input id="f5-m" max="32" min="2" step="2" type="range" value="4"/><output for="f5-m" id="f5-m-out"></output><input id="f5-k" max="60" min="1" step="1" type="range" value="10"/><output for="f5-k" id="f5-k-out"></output><svg aria-label="Linear solves a block for a Newton step: the full Hessian against Hessian-vector products" id="f5-bars" role="img" style="max-width:720px" viewbox="0 0 640 132"></svg><p class="small muted" id="f5-read"></p></div>
+</div>
+<script id="embedded" type="application/json">{"schema": {"program": "cantilever_topology", "entries": [{"name": "spans", "group": "discretization", "kind": "integer", "default": 8, "step": 8, "low": 8.0, "open_low": false, "meaning": "the spans of the analysis along x, half as many along y; a multiple of 8, so that the edges of the band of the load are knots"}, {"name": "material", "group": "design", "kind": "integer", "default": 4, "step": 2, "low": 2.0, "open_low": false, "meaning": "the spans of the splines of the material along x, half as many along y; even"}, {"name": "fraction", "group": "design", "kind": "real", "default": 0.4, "low": 0.0, "open_low": true, "high": 1.0, "open_high": false, "meaning": "the share of the region that the material may fill"}, {"name": "hessian", "group": "design", "kind": "choice", "default": "bfgs", "choices": ["bfgs", "newton"], "meaning": "bfgs: the hessian of the model by the BFGS update of the reverse sweeps' gradients. newton: by the expansion of order one along each density coefficient, which also gives -dJ/dc"}, {"name": "material_design", "group": "design", "kind": "choice", "default": "free", "choices": ["free", "rate"], "meaning": "free: the density coefficients move within 0 and 1 under the volume. rate: each is pinned at the fraction, so that the multiplier of its pin is minus the rate of J along it"}, {"name": "design_iterations", "group": "design", "kind": "integer", "default": 50, "step": 1, "low": 1.0, "open_low": false, "meaning": "the most iterates of the design iteration. Where the iteration ends there short of its tolerance, the program prints that it did and reports the last design it accepted"}]}, "results": {"records": {"setup": [{"program": "cantilever_topology", "spans": 8, "material": 4, "fraction": 0.4, "hessian": "bfgs", "material_design": "free", "design_iterations": 50}], "response": [{"J": 242.6042515609141, "share": 0.39999999999999997, "Lambda": 773.353889200207, "ended": "stationary"}], "control": [{"i": 1, "j": 1, "c": 1.0, "Lambda_w": 21.48205247778353, "mu_void": 0.0, "mu_solid": 26.360184916042375}, {"i": 1, "j": 2, "c": -1.5445932086653415e-16, "Lambda_w": 42.96410495556706, "mu_void": 24.172842271571742, "mu_solid": 0.0}, {"i": 1, "j": 3, "c": -6.938627055619872e-17, "Lambda_w": 42.96410495556706, "mu_void": 24.17284227157151, "mu_solid": 0.0}, {"i": 1, "j": 4, "c": 1.0, "Lambda_w": 21.48205247778353, "mu_void": 0.0, "mu_solid": 26.360184916042588}, {"i": 2, "j": 1, "c": 1.0, "Lambda_w": 42.96410495556706, "mu_void": 0.0, "mu_solid": 21.17580351462955}, {"i": 2, "j": 2, "c": -1.215629264155966e-16, "Lambda_w": 85.92820991113412, "mu_void": 16.313194731052842, "mu_solid": 0.0}, {"i": 2, "j": 3, "c": -1.9445752574203608e-16, "Lambda_w": 85.92820991113412, "mu_void": 16.313194731052402, "mu_solid": 0.0}, {"i": 2, "j": 4, "c": 1.0, "Lambda_w": 42.96410495556706, "mu_void": 0.0, "mu_solid": 21.175803514629507}, {"i": 3, "j": 1, "c": 0.8158223828562432, "Lambda_w": 64.44615743335058, "mu_void": 0.0, "mu_solid": 0.0}, {"i": 3, "j": 2, "c": 0.43305399606265677, "Lambda_w": 128.89231486670116, "mu_void": 0.0, "mu_solid": 0.0}, {"i": 3, "j": 3, "c": 0.4330539960626756, "Lambda_w": 128.89231486670116, "mu_void": 0.0, "mu_solid": 0.0}, {"i": 3, "j": 4, "c": 0.815822382856233, "Lambda_w": 64.44615743335058, "mu_void": 0.0, "mu_solid": 0.0}, {"i": 4, "j": 1, "c": 0.7521108142486485, "Lambda_w": 64.44615743335058, "mu_void": 0.0, "mu_solid": 0.0}, {"i": 4, "j": 2, "c": 0.18818634937403128, "Lambda_w": 128.89231486670116, "mu_void": 0.0, "mu_solid": 0.0}, {"i": 4, "j": 3, "c": 0.18818634937405848, "Lambda_w": 128.89231486670116, "mu_void": 0.0, "mu_solid": 0.0}, {"i": 4, "j": 4, "c": 0.752110814248627, "Lambda_w": 64.44615743335058, "mu_void": 0.0, "mu_solid": 0.0}, {"i": 5, "j": 1, "c": 3.515605178695924e-18, "Lambda_w": 42.96410495556706, "mu_void": 0.5032922646303755, "mu_solid": 0.0}, {"i": 5, "j": 2, "c": 0.5474924987283877, "Lambda_w": 85.92820991113412, "mu_void": 0.0, "mu_solid": 0.0}, {"i": 5, "j": 3, "c": 0.5474924987283758, "Lambda_w": 85.92820991113412, "mu_void": 0.0, "mu_solid": 0.0}, {"i": 5, "j": 4, "c": 2.1484116226854135e-17, "Lambda_w": 42.96410495556706, "mu_void": 0.5032922646308863, "mu_solid": 0.0}, {"i": 6, "j": 1, "c": -1.0649546435331025e-16, "Lambda_w": 21.48205247778353, "mu_void": 10.843874825281562, "mu_solid": 0.0}, {"i": 6, "j": 2, "c": 0.3893941705757957, "Lambda_w": 42.96410495556706, "mu_void": 0.0, "mu_solid": 0.0}, {"i": 6, "j": 3, "c": 0.3893941705757851, "Lambda_w": 42.96410495556706, "mu_void": 0.0, "mu_solid": 0.0}, {"i": 6, "j": 4, "c": -1.8349368714603885e-16, "Lambda_w": 21.48205247778353, "mu_void": 10.843874825281667, "mu_solid": 0.0}], "material": [{"columns": 40, "rows": 20, "length": 2.0, "depth": 1.0, "rho": [0.9023450030814297, 0.9011050277328684, 0.8986250770357459, 0.894905150990062, 0.8899452495958168, 0.88374537285301, 0.8763055207616423, 0.867625693321713, 0.8577058905332224, 0.8465461123961707, 0.8343546348899221, 0.8223811138906655, 0.8108338253777648, 0.799712769351221, 0.7890179458110331, 0.7787493547572018, 0.768906996189727, 0.7594908701086082, 0.7505009765138461, 0.7419373154054401, 0.7330436410050001, 0.719282478642182, 0.6998975825385952, 0.6748889526942398, 0.6442565891091159, 0.6080004917832235, 0.5661206607165622, 0.5186170959091325, 0.4654897973609341, 0.4067387650719672, 0.34383311386771237, 0.2855875327010527, 0.23347113639746916, 0.1874839249569616, 0.14762589837952997, 0.11389705666517452, 0.08629739981389493, 0.06482692782569137, 0.049485640700563806, 0.04027353843851224, 0.7224838801944011, 0.7223549217496115, 0.7220970048600318, 0.7217101295256625, 0.7211942957465035, 0.7205495035225546, 0.7197757528538161, 0.7188730437402876, 0.7178413761819695, 0.7166807501788616, 0.7152809273668175, 0.712980477560959, 0.7096691623971391, 0.7053469818753582, 0.7000139359956165, 0.6936700247579135, 0.6863152481622496, 0.6779496062086248, 0.6685730988970386, 0.6581857262274916, 0.6465017085865117, 0.6318063682932663, 0.6138139257342833, 0.5925243809095633, 0.5679377338191058, 0.5400539844629112, 0.5088731328409789, 0.4743951789533095, 0.4366201227999026, 0.39554796438075845, 0.35203577652249934, 0.31122599618485913, 0.2739756961944601, 0.24028487655130243, 0.21015353725538594, 0.18358167830671082, 0.16056929970527692, 0.1411164014510842, 0.12522298354413283, 0.11288904598442266, 0.5626073265170425, 0.5634659386533829, 0.565183162926064, 0.5677589993350854, 0.5711934478804476, 0.57548650856215, 0.580638181380193, 0.5866484663345765, 0.5935173634253004, 0.6012448726523649, 0.6094376317907247, 0.6157354674901085, 0.6197450175254717, 0.621466281896814, 0.620899260604135, 0.6180439536474353, 0.6129003610267145, 0.605468482741973, 0.5957483187932103, 0.5837398691804268, 0.5695755464367444, 0.5540498257608969, 0.5372951196860066, 0.5193114282120733, 0.5000987513390972, 0.4796570890670783, 0.4579864413960163, 0.4350868083259115, 0.4109581898567638, 0.38560058598857316, 0.3593270322156436, 0.3340157415037982, 0.30997974934734107, 0.28721905574627205, 0.2657336607005912, 0.24552356421029856, 0.22658876627539407, 0.20892926689587776, 0.19254506607174962, 0.1774361638030096, 0.4227153420493536, 0.42443807844418313, 0.42788355123384214, 0.4330517604183305, 0.4399427059976485, 0.44855638797179587, 0.45889280634077284, 0.47095196110457915, 0.4847338522632149, 0.5002384798166803, 0.5168247481616436, 0.530646083678115, 0.541061390762763, 0.5480706694155878, 0.5516739196365891, 0.551871141425767, 0.5486623347831218, 0.5420474997086527, 0.5320266362023607, 0.5185997442642449, 0.5022651545556984, 0.4860128510450741, 0.47034116439376467, 0.45525009460176996, 0.4407396416690899, 0.4268098055957247, 0.41346058638167416, 0.40069198402693834, 0.3885039985315174, 0.37689662989541106, 0.36570688094714476, 0.35395676865786985, 0.34148329585611176, 0.32828646254187027, 0.3143662687151456, 0.2997227143759377, 0.2843557995242464, 0.26826552416007193, 0.25145188828341414, 0.23391489189427297, 0.3028079267913346, 0.3052713411220118, 0.3101981697833661, 0.3175884127753977, 0.3274420700981065, 0.33975914175149236, 0.3545396277355556, 0.37178352805029585, 0.3914908426957133, 0.41366157167180806, 0.4374422764795741, 0.45771232612497775, 0.4736182821090131, 0.48516014443167993, 0.49233791309297853, 0.49515158809290877, 0.49360116943147075, 0.4876866571086645, 0.47740805112448986, 0.46276535147894676, 0.4445705329433735, 0.42769544414579774, 0.4129520598575577, 0.400340380078653, 0.38986040480908396, 0.3815121340488506, 0.3752955677979526, 0.37121070605639034, 0.36925754882416356, 0.36943609610127226, 0.37117532271700304, 0.37104907764707423, 0.36848633572077244, 0.36348709693809755, 0.3560513612990496, 0.34617912880362844, 0.3338703994518343, 0.3191251732436669, 0.3019434501791265, 0.282325230258213, 0.20288508074298534, 0.20596572668686888, 0.21212701857463612, 0.22136895640628695, 0.23369154018182142, 0.2490947699012394, 0.26757864556454114, 0.28914316717172633, 0.3137883347227952, 0.3415141482177477, 0.3712902167445164, 0.3969341948306968, 0.4174156915642213, 0.43273470694509014, 0.4428912409733032, 0.44788529364886037, 0.447716864971762, 0.44238595494200766, 0.4318925635595977, 0.41623669082453185, 0.39649168159976983, 0.3790976050630677, 0.36512780607738543, 0.35458228464272257, 0.3474610407590793, 0.3437640744264557, 0.34349138564485154, 0.34664297441426706, 0.35321884073470206, 0.36321898460615676, 0.37573235752521833, 0.3852926684714113, 0.39098886894132295, 0.3928209589349534, 0.39078893845230256, 0.38489280749337046, 0.3751325660581571, 0.3615082141466625, 0.3440197517588866, 0.3226671788948294, 0.12294680390430594, 0.12652123513875468, 0.1336700976076522, 0.14439339131099846, 0.15869111624879348, 0.17656327242103723, 0.19800985982772976, 0.223030878468871, 0.251626328344461, 0.2837962094544998, 0.31836856895647053, 0.34831168979527233, 0.3724536191283883, 0.3907943569558187, 0.40333390327756335, 0.4100722580936222, 0.4110094214039954, 0.4061453932086828, 0.3954801735076845, 0.3790137623010005, 0.3580286005248874, 0.3402193337968844, 0.32686840305324816, 0.31797580829397876, 0.3135415495190761, 0.3135656267285402, 0.31804803992237113, 0.32698878910056883, 0.34038787426313327, 0.35824529541006456, 0.3793779853717907, 0.39668754113088084, 0.40899089551776335, 0.416288048532438, 0.41857900017490485, 0.415863750445164, 0.4081422993432153, 0.3954146468690588, 0.3776807930226945, 0.35494073780412233, 0.06299309627529645, 0.06693786647766904, 0.0748274068824143, 0.08666171748953212, 0.10244079829902258, 0.12216464931088566, 0.14583327052512132, 0.1734466619417296, 0.20500482356071048, 0.24050775538206404, 0.2786773331154363, 0.31184481101870426, 0.33873206480151397, 0.35933909446386547, 0.37366590000575883, 0.38171248142719394, 0.38347883872817096, 0.37896497190868966, 0.36817088096875017, 0.35109656590835253, 0.3291812897187261, 0.3110606303472474, 0.2981738507851458, 0.2905209510324214, 0.2881019310890743, 0.29091679095510414, 0.29896553063051123, 0.3122481501152955, 0.330764649409457, 0.35451502851299566, 0.38211220625672004, 0.4052336956254831, 0.42249241545009364, 0.43388836573055134, 0.4394215464668565, 0.4390919576590089, 0.43289959930700866, 0.42084447141085574, 0.40292657397055015, 0.37914590698609174, 0.02302395785595678, 0.02721562070361197, 0.03559894639892235, 0.04817393494188794, 0.06494058633250871, 0.08589890057078467, 0.11104887765671585, 0.1403905175903022, 0.17392382037154372, 0.21164878600044046, 0.25221650922141386, 0.2875335585009926, 0.3162510285835981, 0.33836891946923053, 0.3538872311578897, 0.36280596364957574, 0.36512511694428856, 0.3608446910420282, 0.34996468594279473, 0.33248510164658784, 0.30994974918128604, 0.2916214947141568, 0.2790441492730784, 0.27221771285805063, 0.2711421854690737, 0.2758175671061474, 0.28624385776927197, 0.3024210574584472, 0.3243491661736732, 0.35202818391495, 0.3839350201800065, 0.41093113195521813, 0.43149342873831376, 0.44562191052929356, 0.45331657732815733, 0.45457742913490523, 0.4494044659495372, 0.4377976877720533, 0.4197570946024535, 0.3952826864407377, 0.0030393886462869463, 0.007354497816583433, 0.015984716157176414, 0.028930043668065886, 0.04619048034925187, 0.06776602620073433, 0.09365668122251329, 0.12386244541458874, 0.15838331877696066, 0.1972193013096291, 0.2389860972744032, 0.27537793224213736, 0.305010510474641, 0.3278838319719139, 0.343997896733956, 0.3533527047607676, 0.3559482560523484, 0.3517845506086985, 0.340861588429818, 0.32317936951570675, 0.3003339789125672, 0.2819019268976127, 0.26947929851704583, 0.2630660937708664, 0.2626623126590746, 0.2682679551816702, 0.2798830213386532, 0.2975075111300238, 0.321141424555782, 0.35078476161592764, 0.38484642714165007, 0.41377985012008567, 0.4359939353824238, 0.4514886829286644, 0.46026409275880753, 0.4623201648728531, 0.45765689927080117, 0.4462742959526517, 0.4281723549184047, 0.40335107616806015, 0.0030393886462869554, 0.007354497816583456, 0.01598471615717647, 0.028930043668065994, 0.04619048034925204, 0.0677660262007346, 0.09365668122251365, 0.12386244541458923, 0.1583833187769613, 0.1972193013096299, 0.2389860972744041, 0.2753779322421385, 0.3050105104746423, 0.32788383197191534, 0.34399789673395764, 0.3533527047607692, 0.3559482560523502, 0.3517845506087005, 0.34086158842982006, 0.3231793695157088, 0.30033397891256935, 0.2819019268976149, 0.26947929851704805, 0.2630660937708686, 0.2626623126590766, 0.268267955181672, 0.27988302133865495, 0.2975075111300253, 0.3211414245557832, 0.35078476161592853, 0.38484642714165057, 0.41377985012008595, 0.4359939353824237, 0.45148868292866406, 0.460264092758807, 0.4623201648728524, 0.45765689927080033, 0.4462742959526508, 0.4281723549184037, 0.40335107616805915, 0.023023957855956775, 0.027215620703612, 0.03559894639892247, 0.04817393494188817, 0.06494058633250914, 0.08589890057078535, 0.11104887765671677, 0.14039051759030344, 0.17392382037154533, 0.2116487860004425, 0.25221650922141636, 0.28753355850099555, 0.31625102858360155, 0.33836891946923436, 0.35388723115789383, 0.3628059636495801, 0.36512511694429334, 0.3608446910420332, 0.3499646859427999, 0.33248510164659334, 0.3099497491812916, 0.29162149471416243, 0.279044149273084, 0.2722177128580561, 0.27114218546907887, 0.2758175671061523, 0.28624385776927624, 0.30242105745845094, 0.32434916617367626, 0.35202818391495216, 0.3839350201800078, 0.41093113195521846, 0.4314934287383134, 0.4456219105292925, 0.4533165773281558, 0.4545774291349033, 0.4494044659495349, 0.4377976877720508, 0.41975709460245086, 0.39528268644073505, 0.06299309627529649, 0.06693786647766914, 0.0748274068824145, 0.0866617174895325, 0.10244079829902324, 0.12216464931088662, 0.14583327052512265, 0.17344666194173142, 0.2050048235607128, 0.2405077553820669, 0.2786773331154398, 0.31184481101870837, 0.3387320648015187, 0.3593390944638707, 0.37366590000576455, 0.38171248142720016, 0.3834788387281775, 0.3789649719086966, 0.3681708809687574, 0.35109656590835997, 0.32918128971873384, 0.3110606303472552, 0.29817385078515357, 0.290520951032429, 0.2881019310890814, 0.29091679095511075, 0.2989655306305171, 0.3122481501153006, 0.33076464940946104, 0.35451502851299843, 0.38211220625672165, 0.40523369562548356, 0.4224924154500929, 0.43388836573054984, 0.43942154646685416, 0.439091957659006, 0.4328995993070053, 0.420844471410852, 0.4029265739705462, 0.3791459069860878, 0.12294680390430607, 0.12652123513875488, 0.13367009760765253, 0.144393391310999, 0.1586911162487943, 0.17656327242103842, 0.19800985982773134, 0.22303087846887312, 0.2516263283444637, 0.2837962094545031, 0.31836856895647464, 0.348311689795277, 0.37245361912839375, 0.3907943569558247, 0.4033339032775698, 0.4100722580936292, 0.4110094214040028, 0.40614539320869064, 0.3954801735076927, 0.3790137623010089, 0.358028600524896, 0.34021933379689306, 0.32686840305325676, 0.3179758082939871, 0.313541549519084, 0.3135656267285475, 0.3180480399223775, 0.3269887891005743, 0.34038787426313755, 0.35824529541006744, 0.37937798537179207, 0.39668754113088095, 0.4089908955177622, 0.4162880485324358, 0.41857900017490185, 0.4158637504451603, 0.408142299343211, 0.39541464686905414, 0.37768079302268964, 0.3549407378041175, 0.20288508074298534, 0.205965726686869, 0.21212701857463634, 0.22136895640628734, 0.23369154018182217, 0.24909476990124055, 0.26757864556454264, 0.2891431671717284, 0.3137883347227978, 0.34151414821775095, 0.37129021674452045, 0.3969341948307014, 0.4174156915642266, 0.4327347069450959, 0.44289124097330945, 0.4478852936488672, 0.4477168649717692, 0.44238595494201527, 0.4318925635596054, 0.41623669082453996, 0.39649168159977805, 0.37909760506307605, 0.3651278060773936, 0.35458228464273034, 0.3474610407590866, 0.3437640744264624, 0.34349138564485737, 0.3466429744142719, 0.3532188407347058, 0.3632189846061591, 0.37573235752521916, 0.3852926684714108, 0.3909888689413213, 0.3928209589349508, 0.39078893845229906, 0.3848928074933663, 0.3751325660581525, 0.36150821414665746, 0.34401975175888133, 0.3226671788948241, 0.30280792679133467, 0.3052713411220118, 0.3101981697833664, 0.31758841277539807, 0.32744207009810716, 0.33975914175149335, 0.3545396277355568, 0.3717835280502976, 0.39149084269571555, 0.4136615716718107, 0.43744227647957756, 0.45771232612498164, 0.4736182821090174, 0.48516014443168487, 0.49233791309298375, 0.49515158809291443, 0.49360116943147675, 0.4876866571086707, 0.47740805112449614, 0.4627653514789533, 0.44457053294338017, 0.4276954441458043, 0.41295205985756395, 0.400340380078659, 0.38986040480908957, 0.38151213404885553, 0.3752955677979568, 0.37121070605639356, 0.3692575488241658, 0.3694360961012734, 0.37117532271700293, 0.37104907764707307, 0.36848633572077016, 0.36348709693809444, 0.35605136129904563, 0.346179128803624, 0.3338703994518294, 0.3191251732436617, 0.30194345017912116, 0.28232523025820766, 0.4227153420493535, 0.424438078444183, 0.4278835512338421, 0.4330517604183306, 0.43994270599764884, 0.44855638797179637, 0.4588928063407735, 0.47095196110458015, 0.4847338522632164, 0.5002384798166821, 0.5168247481616457, 0.5306460836781176, 0.5410613907627658, 0.5480706694155909, 0.5516739196365925, 0.5518711414257705, 0.5486623347831254, 0.5420474997086565, 0.5320266362023643, 0.5185997442642487, 0.502265154555702, 0.4860128510450775, 0.4703411643937679, 0.45525009460177285, 0.4407396416690924, 0.42680980559572673, 0.4134605863816757, 0.4006919840269393, 0.38850399853151746, 0.3768966298954104, 0.36570688094714326, 0.3539567686578676, 0.34148329585610887, 0.32828646254186694, 0.3143662687151418, 0.2997227143759335, 0.28435579952424195, 0.2682655241600672, 0.2514518882834093, 0.2339148918942682, 0.5626073265170425, 0.563465938653383, 0.5651831629260641, 0.5677589993350854, 0.5711934478804478, 0.5754865085621501, 0.5806381813801932, 0.5866484663345768, 0.5935173634253008, 0.6012448726523654, 0.6094376317907253, 0.6157354674901094, 0.6197450175254726, 0.6214662818968147, 0.6208992606041358, 0.618043953647436, 0.6129003610267151, 0.6054684827419733, 0.5957483187932104, 0.5837398691804265, 0.5695755464367439, 0.5540498257608961, 0.5372951196860056, 0.5193114282120721, 0.5000987513390956, 0.4796570890670764, 0.45798644139601413, 0.435086808325909, 0.41095818985676097, 0.3856005859885701, 0.3593270322156403, 0.3340157415037947, 0.3099797493473373, 0.28721905574626816, 0.26573366070058724, 0.24552356421029456, 0.22658876627538996, 0.20892926689587366, 0.1925450660717455, 0.17743616380300556, 0.7224838801944015, 0.7223549217496117, 0.722097004860032, 0.7217101295256626, 0.7211942957465035, 0.7205495035225545, 0.7197757528538156, 0.7188730437402873, 0.7178413761819687, 0.7166807501788606, 0.7152809273668163, 0.7129804775609573, 0.7096691623971372, 0.7053469818753559, 0.7000139359956138, 0.6936700247579104, 0.6863152481622461, 0.6779496062086207, 0.6685730988970342, 0.6581857262274866, 0.6465017085865059, 0.63180636829326, 0.6138139257342768, 0.5925243809095564, 0.567937733819099, 0.5400539844629042, 0.508873132840972, 0.47439517895330274, 0.43662012279989626, 0.39554796438075246, 0.3520357765224939, 0.3112259961848541, 0.2739756961944556, 0.24028487655129818, 0.2101535372553821, 0.1835816783067073, 0.16056929970527362, 0.14111640145108112, 0.1252229835441299, 0.11288904598441983, 0.9023450030814297, 0.9011050277328683, 0.8986250770357456, 0.8949051509900614, 0.8899452495958159, 0.8837453728530089, 0.8763055207616406, 0.867625693321711, 0.8577058905332198, 0.8465461123961674, 0.8343546348899181, 0.8223811138906607, 0.8108338253777594, 0.7997127693512145, 0.789017945811026, 0.7787493547571938, 0.768906996189718, 0.7594908701085985, 0.7505009765138354, 0.7419373154054287, 0.7330436410049874, 0.7192824786421688, 0.6998975825385817, 0.6748889526942261, 0.6442565891091022, 0.6080004917832101, 0.5661206607165494, 0.5186170959091205, 0.4654897973609231, 0.40673876507195744, 0.34383311386770427, 0.2855875327010459, 0.23347113639746367, 0.18748392495695715, 0.14762589837952655, 0.11389705666517189, 0.08629739981389295, 0.06482692782568983, 0.04948564070056258, 0.04027353843851117]}]}, "iterates": [{"iterate": 1, "J": 582.620199725104, "minimization": 1}, {"iterate": 2, "J": 545.5752946691424, "minimization": 1}, {"iterate": 3, "J": 480.5775449205909, "minimization": 1}, {"iterate": 4, "J": 405.3156668156399, "minimization": 1}, {"iterate": 5, "J": 350.89564770368935, "minimization": 1}, {"iterate": 6, "J": 317.96088805410346, "minimization": 1}, {"iterate": 7, "J": 298.3835736948943, "minimization": 1}, {"iterate": 8, "J": 288.94466090372646, "minimization": 1}, {"iterate": 9, "J": 277.65911145048807, "minimization": 1}, {"iterate": 10, "J": 269.26210879605344, "minimization": 1}, {"iterate": 11, "J": 265.26917889625634, "minimization": 1}, {"iterate": 12, "J": 253.8903174516725, "minimization": 1}, {"iterate": 13, "J": 250.31554395498495, "minimization": 1}, {"iterate": 14, "J": 249.39028586895822, "minimization": 1}, {"iterate": 15, "J": 246.7319013196797, "minimization": 1}, {"iterate": 16, "J": 246.06343862049155, "minimization": 1}, {"iterate": 17, "J": 244.50224906200964, "minimization": 1}, {"iterate": 18, "J": 244.29770324802277, "minimization": 1}, {"iterate": 19, "J": 244.21349531608791, "minimization": 1}, {"iterate": 20, "J": 243.8259211846267, "minimization": 1}, {"iterate": 21, "J": 243.49998123478073, "minimization": 1}, {"iterate": 22, "J": 243.4636024026832, "minimization": 1}, {"iterate": 23, "J": 243.36925511043245, "minimization": 1}, {"iterate": 24, "J": 243.3345995118426, "minimization": 1}, {"iterate": 25, "J": 243.2148984051774, "minimization": 1}, {"iterate": 26, "J": 243.0794777706098, "minimization": 1}, {"iterate": 27, "J": 242.94365402388138, "minimization": 1}, {"iterate": 28, "J": 242.88470536795262, "minimization": 1}, {"iterate": 29, "J": 242.85842115307761, "minimization": 1}, {"iterate": 30, "J": 242.82592744074745, "minimization": 1}, {"iterate": 31, "J": 242.77914878391385, "minimization": 1}, {"iterate": 32, "J": 242.73307942509356, "minimization": 1}, {"iterate": 33, "J": 242.70181297187096, "minimization": 1}, {"iterate": 34, "J": 242.68161288767044, "minimization": 1}, {"iterate": 35, "J": 242.66030503590798, "minimization": 1}, {"iterate": 36, "J": 242.6300539302099, "minimization": 1}, {"iterate": 37, "J": 242.611649855509, "minimization": 1}, {"iterate": 38, "J": 242.60499423416042, "minimization": 1}, {"iterate": 39, "J": 242.60427337385832, "minimization": 1}, {"iterate": 40, "J": 242.6042517894158, "minimization": 1}, {"iterate": 41, "J": 242.60425156179645, "minimization": 1}, {"iterate": 42, "J": 242.60425156092649, "minimization": 1}, {"iterate": 43, "J": 242.6042515609132, "minimization": 1}, {"iterate": 44, "J": 242.60425156091722, "minimization": 1}, {"iterate": 45, "J": 242.6042515609141, "minimization": 1}], "iterations": [{"iteration": 1, "stationarity": 653.85, "shift": 10682.0, "minimization": 1}, {"iteration": 2, "stationarity": 573.79, "shift": 2670.5, "minimization": 1}, {"iteration": 3, "stationarity": 431.92, "shift": 667.63, "minimization": 1}, {"iteration": 4, "stationarity": 255.77, "shift": 166.91, "minimization": 1}, {"iteration": 5, "stationarity": 160.77, "shift": 41.727, "minimization": 1}, {"iteration": 6, "stationarity": 155.25, "shift": 10.432, "minimization": 1}, {"iteration": 7, "stationarity": 140.67, "shift": 0.0, "minimization": 1}, {"iteration": 8, "stationarity": 117.3, "shift": 0.0, "minimization": 1}, {"iteration": 9, "stationarity": 86.147, "shift": 0.0, "minimization": 1}, {"iteration": 10, "stationarity": 86.701, "shift": 0.0, "minimization": 1}, {"iteration": 11, "stationarity": 102.62, "shift": 0.0, "minimization": 1}, {"iteration": 12, "stationarity": 67.308, "shift": 0.0, "minimization": 1}, {"iteration": 13, "stationarity": 46.876, "shift": 0.0, "minimization": 1}, {"iteration": 14, "stationarity": 34.497, "shift": 0.0, "minimization": 1}, {"iteration": 15, "stationarity": 36.334, "shift": 0.0, "minimization": 1}, {"iteration": 16, "stationarity": 40.394, "shift": 0.0, "minimization": 1}, {"iteration": 17, "stationarity": 14.452, "shift": 0.0, "minimization": 1}, {"iteration": 18, "stationarity": 12.756, "shift": 0.0, "minimization": 1}, {"iteration": 19, "stationarity": 12.624, "shift": 0.0, "minimization": 1}, {"iteration": 20, "stationarity": 12.482, "shift": 0.0, "minimization": 1}, {"iteration": 21, "stationarity": 9.1776, "shift": 0.0, "minimization": 1}, {"iteration": 22, "stationarity": 7.6581, "shift": 0.0, "minimization": 1}, {"iteration": 23, "stationarity": 7.4066, "shift": 0.0, "minimization": 1}, {"iteration": 24, "stationarity": 8.2635, "shift": 0.0, "minimization": 1}, {"iteration": 25, "stationarity": 9.7515, "shift": 0.0, "minimization": 1}, {"iteration": 26, "stationarity": 9.9132, "shift": 0.0, "minimization": 1}, {"iteration": 27, "stationarity": 7.7722, "shift": 0.0, "minimization": 1}, {"iteration": 28, "stationarity": 6.0505, "shift": 0.0, "minimization": 1}, {"iteration": 29, "stationarity": 5.6679, "shift": 0.0, "minimization": 1}, {"iteration": 30, "stationarity": 5.6531, "shift": 0.0, "minimization": 1}, {"iteration": 31, "stationarity": 5.7682, "shift": 0.0, "minimization": 1}, {"iteration": 32, "stationarity": 5.5543, "shift": 0.0, "minimization": 1}, {"iteration": 33, "stationarity": 5.2035, "shift": 0.0, "minimization": 1}, {"iteration": 34, "stationarity": 4.9082, "shift": 0.0, "minimization": 1}, {"iteration": 35, "stationarity": 4.4053, "shift": 0.0, "minimization": 1}, {"iteration": 36, "stationarity": 3.3406, "shift": 0.0, "minimization": 1}, {"iteration": 37, "stationarity": 2.0479, "shift": 0.0, "minimization": 1}, {"iteration": 38, "stationarity": 0.66663, "shift": 0.0, "minimization": 1}, {"iteration": 39, "stationarity": 0.095042, "shift": 0.0, "minimization": 1}, {"iteration": 40, "stationarity": 0.0096129, "shift": 0.0, "minimization": 1}, {"iteration": 41, "stationarity": 0.00090636, "shift": 0.0, "minimization": 1}, {"iteration": 42, "stationarity": 0.00010696, "shift": 0.0, "minimization": 1}, {"iteration": 43, "stationarity": 1.4196e-05, "shift": 0.0, "minimization": 1}, {"iteration": 44, "stationarity": 9.3667e-07, "shift": 0.0, "minimization": 1}, {"iteration": 45, "stationarity": 6.914e-08, "shift": 0.0, "s": [1.0, -1.5445932086653415e-16, -6.938627055619872e-17, 1.0, 1.0, -1.215629264155966e-16, -1.9445752574203608e-16, 1.0, 0.8158223828562432, 0.43305399606265677, 0.4330539960626756, 0.815822382856233, 0.7521108142486485, 0.18818634937403128, 0.18818634937405848, 0.752110814248627, 3.515605178695924e-18, 0.5474924987283877, 0.5474924987283758, 2.1484116226854135e-17, -1.0649546435331025e-16, 0.3893941705757957, 0.3893941705757851, -1.8349368714603885e-16], "mu": [773.3538891221759, 0.0, 24.172842271495494, 24.1728422714948, 0.0, 0.0, 16.313194726359395, 16.313194726359004, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.503292275474428, 0.0, 0.0, 0.5032922754748536, 10.843874808047374, 0.0, 0.0, 10.843874808047753, 26.360184922326546, 0.0, 0.0, 26.360184922326816, 21.175803529228123, 0.0, 0.0, 21.17580352922809, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], "minimization": 1}], "notes": ["operation_lagrangian: the design iteration met the conditions of Karush, Kuhn and Tucker at its iterate 45: |dJ/ds + A^T mu| is  6.914E-08 against the tolerance  1.068E-07, the largest inequality  1.945E-16, the least mu_k |A_k|  0.000E+00, the largest |mu_k c_k|  3.488E-14 against the tolerance of J  5.826E-08"], "refused": []}, "source": "the run recorded at the defaults: an 8 × 4 analysis mesh and a 4 × 2 design mesh"}</script>
+<script src="katex.min.js"></script>
+<script src="bench.js"></script>
+<script>/* the application family: keyboard-accessible tabs and a status strip */
+window.Fam = (function () {
+  'use strict';
+  const tabs = () => Array.from(document.querySelectorAll('.fam-tabs [role=tab]'));
+  const listeners = [];
+  function select(name, focus) {
+    const all = tabs();
+    const t = all.find(b => b.dataset.tab === name) || all[0];
+    if (!t) return;
+    all.forEach(b => {
+      const on = b === t;
+      b.setAttribute('aria-selected', String(on));
+      b.tabIndex = on ? 0 : -1;
+      const p = document.getElementById(b.getAttribute('aria-controls'));
+      if (p) p.hidden = !on;
+    });
+    if (focus) t.focus();
+    try { history.replaceState(null, '', '#' + t.dataset.tab); } catch (e) { /* the page works without it */ }
+    listeners.forEach(f => { try { f(t.dataset.tab); } catch (e) { /* one listener does not stop the rest */ } });
+  }
+  function init() {
+    const all = tabs();
+    all.forEach((b, i) => {
+      b.addEventListener('click', () => select(b.dataset.tab));
+      b.addEventListener('keydown', ev => {
+        let k = null;
+        if (ev.key === 'ArrowRight') k = (i + 1) % all.length;
+        else if (ev.key === 'ArrowLeft') k = (i - 1 + all.length) % all.length;
+        else if (ev.key === 'Home') k = 0;
+        else if (ev.key === 'End') k = all.length - 1;
+        if (k === null) return;
+        ev.preventDefault();
+        select(all[k].dataset.tab, true);
+      });
+    });
+    document.addEventListener('click', ev => {
+      const a = ev.target.closest('[data-goto]');
+      if (!a) return;
+      ev.preventDefault();
+      select(a.dataset.goto);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+    const h = (location.hash || '').slice(1);
+    select(all.some(b => b.dataset.tab === h) ? h : (all[0] && all[0].dataset.tab));
+  }
+  function chip(key, value, tone, title) {
+    const c = document.querySelector('.chip[data-key="' + key + '"]');
+    if (!c) return;
+    c.querySelector('b').textContent = value;
+    if (tone) c.dataset.tone = tone; else delete c.dataset.tone;
+    c.title = title || value;
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
+  return { select, chip, onSelect: f => listeners.push(f) };
+})();
+</script>
+<script>
+(function () {
+  'use strict';
+  const B = window.Bench, $ = B.$, esc = B.esc;
+  const EMB = JSON.parse(document.getElementById('embedded').textContent);
+  const SERVER = 'solver', L_ = 2, H_ = 1;
+  B.typeset();
+
+  // ---------------------------------------------------------------- drawings of the region
+  const NS = 'http://www.w3.org/2000/svg';
+  // the Greville points of m equal spans of splines of degree 2: m + 2 functions
+  const greville = m => Array.from({ length: m + 2 }, (_, i) => i === 0 ? 0 : i === m + 1 ? 1 : (i - 0.5) / m);
+  function regionSvg(o) {
+    // o: W, H, x0, y0, s (pixels a unit), spans, material, points (c values or null), fraction
+    const X = x => o.x0 + o.s * x, Y = y => o.y0 + o.s * (H_ - y);
+    let g = '';
+    g += '<rect class="region" x="' + X(0) + '" y="' + Y(H_) + '" width="' + o.s * L_ + '" height="' + o.s * H_ + '"/>';
+    if (o.spans) {
+      for (let k = 1; k < o.spans; k++) g += '<line class="thin" x1="' + X(k * L_ / o.spans) + '" x2="' + X(k * L_ / o.spans) + '" y1="' + Y(0) + '" y2="' + Y(H_) + '"/>';
+      for (let k = 1; k < o.spans / 2; k++) g += '<line class="thin" y1="' + Y(k * H_ / (o.spans / 2)) + '" y2="' + Y(k * H_ / (o.spans / 2)) + '" x1="' + X(0) + '" x2="' + X(L_) + '"/>';
+    }
+    // the clamp: hatching left of x = 0
+    for (let k = 0; k <= 10; k++) { const y = Y(k * H_ / 10); g += '<line class="hatch" x1="' + (X(0) - 12) + '" y1="' + (y + 8) + '" x2="' + X(0) + '" y2="' + y + '"/>'; }
+    g += '<line class="ink" x1="' + X(0) + '" x2="' + X(0) + '" y1="' + Y(0) + '" y2="' + Y(H_) + '" style="stroke-width:2.4"/>';
+    // the band of the load and its arrows
+    const d = H_ / 4;
+    g += '<rect class="band" x="' + (X(L_) - 3) + '" y="' + Y(H_ / 2 + d) + '" width="6" height="' + o.s * 2 * d + '"/>';
+    for (let k = 0; k <= 4; k++) {
+      const y = Y(H_ / 2 + d - k * d / 2), x = X(L_) + 14;
+      g += '<line class="load" x1="' + x + '" x2="' + x + '" y1="' + (y - 16) + '" y2="' + (y - 3) + '"/><path class="loadf" d="M' + (x - 3.5) + ',' + (y - 6) + ' L' + (x + 3.5) + ',' + (y - 6) + ' L' + x + ',' + (y + 1) + ' Z"/>';
+    }
+    if (o.material) {
+      const gx = greville(o.material), gy = greville(o.material / 2);
+      gy.forEach((v, j) => gx.forEach((u, i) => {
+        const c = o.points ? o.points[i + j * gx.length] : null;
+        const r = c === null ? 2.6 : 1.2 + 4 * Math.sqrt(Math.max(0, Math.min(1, c)));
+        g += '<circle class="cp" cx="' + X(u * L_) + '" cy="' + Y(v * H_) + '" r="' + r.toFixed(2) + '"/>';
+      }));
+    }
+    return { g, X, Y };
+  }
+  function figProblem() {
+    const s = 220, r = regionSvg({ x0: 150, y0: 34, s, material: 4 });
+    let g = r.g;
+    const X = r.X, Y = r.Y;
+    g += '<text class="lbl" x="' + X(0) + '" y="' + (Y(0) + 34) + '" text-anchor="middle">clamp, ξ = η = 0</text>';
+    g += '<text class="load-t" x="' + (X(L_) + 26) + '" y="' + (Y(H_ / 2) + 4) + '">P downward</text>';
+    g += '<text x="' + (X(L_) + 26) + '" y="' + (Y(H_ / 2) + 19) + '">on |y − h/2| &lt; h/4</text>';
+    g += '<line class="thin" x1="' + X(0) + '" x2="' + X(L_) + '" y1="' + (Y(0) + 14) + '" y2="' + (Y(0) + 14) + '"/><text x="' + X(L_ * 0.6) + '" y="' + (Y(0) + 34) + '" text-anchor="middle">l = 2</text>';
+    g += '<line class="thin" x1="' + (X(0) - 34) + '" x2="' + (X(0) - 34) + '" y1="' + Y(0) + '" y2="' + Y(H_) + '"/><text x="' + (X(0) - 40) + '" y="' + (Y(H_ / 2) + 4) + '" text-anchor="end">h = 1</text>';
+    g += '<text class="acc-t" x="' + X(L_ / 2) + '" y="' + (Y(H_) - 12) + '" text-anchor="middle">Ω, the region where ρ(x, y) is the design</text>';
+    $('fig-problem').innerHTML = g;
+  }
+  figProblem();
+
+  // ---------------------------------------------------------------- the setup panel
+  const SCH = {
+    discretization: (holder, set) => {
+      const sp = Number.isInteger(set.spans) && set.spans >= 8 && set.spans <= 64 ? set.spans : 8;
+      const r = regionSvg({ x0: 24, y0: 12, s: 150, spans: sp });
+      holder.innerHTML = '<svg class="sch" viewBox="0 0 380 180" role="img" aria-label="The analysis mesh over the region">' + r.g +
+        '<text x="' + r.X(1) + '" y="172" text-anchor="middle">' + sp + ' × ' + sp / 2 + ' analysis mesh</text></svg>';
+    },
+    design: (holder, set) => {
+      const m = Number.isInteger(set.material) && set.material >= 2 && set.material <= 32 ? set.material : 4;
+      const f = isFinite(set.fraction) ? Math.max(0, Math.min(1, set.fraction)) : 0.4;
+      const pts = set.material_design === 'rate' ? new Array((m + 2) * (m / 2 + 2)).fill(f) : null;
+      const r = regionSvg({ x0: 24, y0: 12, s: 150, material: m, points: pts });
+      const bar = '<rect class="region" x="24" y="176" width="300" height="9"/><rect class="accf" x="24" y="176" width="' + (300 * f).toFixed(1) + '" height="9" opacity="0.55"/>' +
+        '<text x="330" y="185">fraction ' + B.sig(f, 3) + '</text>';
+      holder.innerHTML = '<svg class="sch" viewBox="0 0 390 196" role="img" aria-label="The density coefficients on the design mesh, and the share of the region that the material may fill">' + r.g + bar + '</svg>';
+    },
+  };
+  const CAPTIONS = {
+    discretization: 'The analysis mesh: the solid is solved on spans × spans/2 splines, and a multiple of 8 puts both edges of the load\'s band on knots.',
+    design: 'The design mesh: dots mark the (m + 2) × (m/2 + 2) density coefficients, each in [0, 1], and the bar shows what share of the region the material may fill. With material_design = rate, a pin fixes every coefficient at the fraction.',
+  };
+  let runner = null;
+  let panel = null;
+  panel = B.panel({ holder: $('groups'), schema: EMB.schema, storeKey: 'cantilever-setup',
+    groups: [['discretization', 'Discretization: the analysis mesh'], ['design', 'Design: the design mesh and the material']], schematic: SCH, captions: CAPTIONS,
+    onChange: (set, problems) => { if (runner) runner.sync(); famSetup(problems); $('plan-top').innerHTML = planText(panel ? panel.given() : set); famSettings(); } });
+
+  // ---------------------------------------------------------------- the results
+  let shown = null, tolerance = null;
+  function facts(found) {
+    const r = (found.records.response || [])[0] || {};
+    const set = (found.records.setup || [])[0] || {};
+    const its = found.iterations || [];
+    const pinnedRun = set.material_design === 'rate';
+    const items = [['J, work the load does', B.fmt(r.J)], ['share filled', B.fmt(r.share)], ['fraction allowed', B.fmt(set.fraction)],
+      [pinnedRun ? 'Λ, volume multiplier (pinned problem)' : 'Λ, fall in J per unit material', B.fmt(r.Lambda)], ['iterates', its.length ? String(its[its.length - 1].iteration) : '—'], ['ended', r.ended || (its.length ? 'running' : '—')]];
+    if (r.sum_pi !== undefined) items.push(['Σπ, the pins', B.fmt(r.sum_pi)]);
+    $('facts').innerHTML = items.map(([k, v]) => '<div class="fact"><div class="k">' + esc(k) + '</div><div class="v">' + esc(v) + '</div></div>').join('');
+  }
+  const hex = h => { const m = /^#?([0-9a-f]{6})$/i.exec(h.trim()); const n = m ? parseInt(m[1], 16) : 0; return [n >> 16 & 255, n >> 8 & 255, n & 255]; };
+  function drawMaterial(found, cv0, opt) {
+    const cv = cv0 || $('material'), ctx = cv.getContext('2d');
+    opt = opt || { points: $('show-points').checked, outline: $('show-outline').checked, supports: $('show-supports').checked };
+    const W = cv.width, H = cv.height, x0 = 40, y0 = 30, s = 400;
+    const X = x => x0 + s * x, Y = y => y0 + s * (H_ - y);
+    const v0 = hex(B.token('--void')), v1 = hex(B.token('--solid'));
+    ['ramp', 'cover-ramp'].forEach(id => { if ($(id)) $(id).style.background = 'linear-gradient(90deg, ' + B.token('--void') + ', ' + B.token('--solid') + ')'; });
+    ctx.clearRect(0, 0, W, H);
+    ctx.fillStyle = B.token('--panel'); ctx.fillRect(0, 0, W, H);
+    const m = (found.records.material || [])[0];
+    if (m && m.rho && m.rho.length === m.columns * m.rows) {
+      const cw = s * m.length / m.columns, ch = s * m.depth / m.rows;
+      for (let j = 0; j < m.rows; j++) for (let i = 0; i < m.columns; i++) {
+        const t = Math.max(0, Math.min(1, m.rho[j * m.columns + i]));
+        ctx.fillStyle = 'rgb(' + v0.map((a, k) => Math.round(a + (v1[k] - a) * t)).join(',') + ')';
+        ctx.fillRect(Math.floor(X(i * m.length / m.columns)), Math.floor(Y((j + 1) * m.depth / m.rows)), Math.ceil(cw) + 1, Math.ceil(ch) + 1);
+      }
+      if (opt.outline) outline(ctx, m, X, Y);
+    } else {
+      ctx.fillStyle = B.token('--faint'); ctx.font = '16px sans-serif'; ctx.textAlign = 'center';
+      ctx.fillText('The drawing appears when the run ends.', X(1), Y(0.5));
+    }
+    ctx.strokeStyle = B.token('--fg'); ctx.lineWidth = 1.5; ctx.strokeRect(X(0), Y(H_), s * L_, s * H_);
+    if (opt.supports) {
+      ctx.strokeStyle = B.token('--faint'); ctx.lineWidth = 1.2;
+      for (let k = 0; k <= 12; k++) { const y = Y(k / 12); ctx.beginPath(); ctx.moveTo(X(0) - 16, y + 10); ctx.lineTo(X(0), y); ctx.stroke(); }
+      ctx.strokeStyle = B.token('--fg'); ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(X(0), Y(0)); ctx.lineTo(X(0), Y(1)); ctx.stroke();
+      ctx.strokeStyle = B.token('--series-2'); ctx.fillStyle = B.token('--series-2'); ctx.lineWidth = 2;
+      for (let k = 0; k <= 4; k++) {
+        const y = Y(0.75 - k * 0.125), x = X(L_) + 18;
+        ctx.beginPath(); ctx.moveTo(x, y - 22); ctx.lineTo(x, y - 5); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(x - 5, y - 9); ctx.lineTo(x + 5, y - 9); ctx.lineTo(x, y); ctx.closePath(); ctx.fill();
+      }
+    }
+    const ctl = found.records.control || [];
+    if (opt.points && ctl.length) {
+      const mi = Math.max(...ctl.map(c => c.i)) - 2, mj = Math.max(...ctl.map(c => c.j)) - 2;
+      const gx = greville(mi), gy = greville(mj);
+      ctl.forEach(c => {
+        const u = gx[c.i - 1], v = gy[c.j - 1];
+        if (u === undefined || v === undefined) return;
+        const r = 2 + 6 * Math.sqrt(Math.max(0, Math.min(1, c.c)));
+        ctx.beginPath(); ctx.arc(X(u * L_), Y(v * H_), Math.max(r, 4), 0, 2 * Math.PI);
+        ctx.lineWidth = 2; ctx.strokeStyle = B.token('--accent');
+        if ((c.mu_solid || 0) > 0) { ctx.fillStyle = B.token('--accent'); ctx.fill(); }
+        else if ((c.mu_void || 0) > 0) { ctx.fillStyle = B.token('--panel'); ctx.fill(); ctx.stroke(); }
+        else { ctx.globalAlpha = 0.55; ctx.fillStyle = B.token('--accent'); ctx.fill(); ctx.globalAlpha = 1; ctx.stroke(); }
+      });
+    }
+  }
+  // the curve rho = 1/2 by marching squares over the centres of the cells
+  function outline(ctx, m, X, Y) {
+    const at = (i, j) => m.rho[j * m.columns + i] - 0.5;
+    const cx = i => (i + 0.5) * m.length / m.columns, cy = j => (j + 0.5) * m.depth / m.rows;
+    ctx.strokeStyle = B.token('--series-2'); ctx.lineWidth = 2; ctx.beginPath();
+    const cross = (x1, y1, a, x2, y2, b) => { const t = a / (a - b); return [x1 + t * (x2 - x1), y1 + t * (y2 - y1)]; };
+    for (let j = 0; j < m.rows - 1; j++) for (let i = 0; i < m.columns - 1; i++) {
+      const a = at(i, j), b = at(i + 1, j), c = at(i + 1, j + 1), d = at(i, j + 1);
+      const pts = [];
+      if ((a > 0) !== (b > 0)) pts.push(cross(cx(i), cy(j), a, cx(i + 1), cy(j), b));
+      if ((b > 0) !== (c > 0)) pts.push(cross(cx(i + 1), cy(j), b, cx(i + 1), cy(j + 1), c));
+      if ((c > 0) !== (d > 0)) pts.push(cross(cx(i + 1), cy(j + 1), c, cx(i), cy(j + 1), d));
+      if ((d > 0) !== (a > 0)) pts.push(cross(cx(i), cy(j + 1), d, cx(i), cy(j), a));
+      for (let k = 0; k + 1 < pts.length; k += 2) { ctx.moveTo(X(pts[k][0]), Y(pts[k][1])); ctx.lineTo(X(pts[k + 1][0]), Y(pts[k + 1][1])); }
+    }
+    ctx.stroke();
+  }
+  function drawIterations(found) {
+    const mins = B.minimizations(found);
+    const one = mins[mins.length - 1];
+    if (!one || !one.iterate.length) { $('J-chart').innerHTML = '<p class="small muted">The design took no iterate.</p>'; $('S-chart').innerHTML = ''; return; }
+    B.lineChart($('J-chart'), { title: 'J, the work the load does', xs: one.iterate, series: [{ ys: one.J, label: 'J' }], xName: 'iterate' });
+    const stop = B.stops(found).slice(-1)[0];
+    const tol = stop ? stop.tau : null;
+    B.lineChart($('S-chart'), { title: 'Stationarity ‖∇J + Aᵀμ‖', xs: one.iteration, series: [{ ys: one.s, label: 'stationarity' }], log: true, xName: 'iterate',
+      hline: tol ? { y: tol, label: 'τ = ' + B.sci(tol, 2), align: 'start' } : null });
+    $('refused').innerHTML = B.refusedText(found.refused || []) + B.warnings(found).map(n => '<p class="note warn">' + esc(n) + '</p>').join('');
+  }
+  function kkt(found) {
+    const R = found.records, r = (R.response || [])[0], set = (R.setup || [])[0] || {}, ctl = R.control || [];
+    const stops = B.stops(found), stop = stops.slice(-1)[0];
+    $('stop').innerHTML = stops.length ? B.stopTable(stops, ['the material']) : '<p class="small muted">The program states its test when the iteration stops.</p>';
+    if (!r || !ctl.length) { $('kkt').innerHTML = ''; return; }
+    const tolJ = stop ? stop.tauJ : null;
+    const mark = (ok, text) => '<span class="' + (ok ? 'pass' : 'fail') + '">' + text + '</span>';
+    const within = v => tolJ ? mark(v < tolJ, v < tolJ ? 'below τ_J' : B.sig(v / tolJ, 3) + ' τ_J') : '—';
+    const rows = [];
+    const pinned = ctl.some(c => c.rate !== undefined) && set.material_design === 'rate';
+    const cv = r.share - set.fraction;
+    rows.push(['Volume feasible', 'share − fraction ≤ 0', B.sci(cv, 2), mark(cv <= 1e-12, cv <= 1e-12 ? 'met' : 'violated')]);
+    if (!pinned) {
+      const viol = Math.max(0, ...ctl.map(c => -c.c), ...ctl.map(c => c.c - 1));
+      rows.push(['Bounds feasible', 'largest of −c and c − 1', B.sci(viol, 2), mark(viol <= 1e-12, viol <= 1e-12 ? 'met to rounding' : 'violated')]);
+      const minMu = Math.min(r.Lambda, ...ctl.map(c => c.mu_void), ...ctl.map(c => c.mu_solid));
+      rows.push(['Multipliers not negative', 'least of Λ, μ_void, μ_solid', B.fmt(minMu), mark(minMu >= 0, minMu >= 0 ? 'met' : 'negative')]);
+      const cvol = Math.abs(r.Lambda * cv), cvoid = Math.max(...ctl.map(c => Math.abs(c.mu_void * c.c))), csolid = Math.max(...ctl.map(c => Math.abs(c.mu_solid * (1 - c.c))));
+      rows.push(['Volume complementarity', '|Λ (share − fraction)|', B.sci(cvol, 2), within(cvol)]);
+      rows.push(['Lower-bound complementarity', 'largest |μ_void c|', B.sci(cvoid, 2), within(cvoid)]);
+      rows.push(['Upper-bound complementarity', 'largest |μ_solid (1 − c)|', B.sci(csolid, 2), within(csolid)]);
+    } else {
+      rows.push(['Density coefficients pinned', 'every c at the fraction', B.sci(Math.max(...ctl.map(c => Math.abs(c.c - set.fraction))), 2), 'pinned']);
+    }
+    $('kkt').innerHTML = B.table(['Condition in (6), from the records', 'Quantity', 'Value', 'Reading'], rows, [false, false, true, false]);
+  }
+  function controls(found) {
+    const ctl = found.records.control || [];
+    if (!ctl.length) { $('controls').innerHTML = '<p class="small muted">No density coefficients recorded yet.</p>'; return; }
+    const hasRate = ctl.some(c => c.rate !== undefined);
+    const head = ['i', 'j', 'c<sub>ij</sub>', 'Λ w<sub>ij</sub>', 'μ<sub>void</sub>', 'μ<sub>solid</sub>', '−∂J/∂c by (5)'].concat(hasRate ? ['rate recorded'] : []);
+    const rows = ctl.map(c => [c.i, c.j, B.fmt(c.c), B.fmt(c.Lambda_w), B.fmt(c.mu_void), B.fmt(c.mu_solid), B.fmt(c.Lambda_w - (c.mu_void || 0) + (c.mu_solid || 0))].concat(hasRate ? [B.fmt(c.rate)] : []));
+    $('controls').innerHTML = B.table(head, rows, head.map((_, k) => k > 1));
+  }
+  function show(found, source) {
+    shown = found;
+    facts(found);
+    drawMaterial(found);
+    drawIterations(found);
+    kkt(found);
+    controls(found);
+    ['material-source', 'iter-source'].forEach(id => { $(id).textContent = source; });
+    famShowing(found, source);
+    // the wording follows the run's own saved setup, not the setup being edited
+    const pinned = shownSetup && shownSetup.material_design === 'rate';
+    $('mat-title').textContent = pinned ? 'The prescribed density' : 'The material found';
+    $('rho-what').textContent = pinned ? 'The density ρ prescribed by the pins, every coefficient at the fraction' : 'The density ρ that the design found';
+    $('mode-note').hidden = !pinned;
+    $('mode-note').innerHTML = pinned ? '<b>Sensitivity evaluation at fixed density — not an optimized layout.</b> Every density coefficient is pinned at the fraction; the meaningful outputs are the pin sensitivities −∂J/∂c in the table of density coefficients. Λ is the volume multiplier of this pinned problem, not the compliance–volume trade-off of an optimized design.' : '';
+  }
+  // ---------------- the family's status strip
+  const F = (k, v, t, title) => { if (window.Fam) window.Fam.chip(k, v, t, title); };
+  let shownKind = 'recorded', shownRun = null, shownSetup = null, shownRunning = false;
+  const runSetups = () => B.store.get('cantilever-run-setups') || {};
+  function famShowing(found, source) {
+    const rec = source === EMB.source;
+    shownKind = rec ? 'recorded' : 'run';
+    shownRun = rec ? null : String(source).replace(/^Run /, '').replace(/, running$/, '');
+    shownRunning = /running$/.test(source);
+    const rs = (found.records && found.records.setup || [])[0];
+    shownSetup = rs || (rec ? null : runSetups()[shownRun] || null);
+    F('showing', rec ? 'Recorded example' : 'Run ' + shownRun + (shownRunning ? ' (running)' : ''), rec ? null : 'info');
+    famSettings();
+  }
+  function famSettings() {
+    if (!panel) return;
+    const now = panel.given();
+    let text, tone = null, note = '';
+    if (!shownSetup) text = 'unknown for run ' + shownRun;
+    else {
+      const diff = Object.keys(now).filter(k => k in shownSetup && JSON.stringify(now[k]) !== JSON.stringify(shownSetup[k]));
+      const who = shownKind === 'recorded' ? 'recorded example' : 'run ' + shownRun;
+      text = diff.length ? (shownKind === 'recorded' ? 'differ from ' : 'changed since ') + who + (shownKind === 'recorded' ? '' : ': stale') + ' (' + diff.join(', ') + ')' : 'match ' + who;
+      tone = diff.length ? (shownKind === 'recorded' ? 'info' : 'warn') : 'ok';
+      if (diff.length) note = shownKind === 'recorded' ? ' Your setup differs from it in ' + diff.join(', ') + '.' : ' The setup has changed since this run (' + diff.join(', ') + '); these results are stale until you run again.';
+    }
+    F('settings', text, tone);
+    $('results-source').innerHTML = (shownKind === 'recorded'
+      ? '<span class="badge rec">Recorded example</span> These views show the run recorded at the defaults (8 × 4 analysis mesh, 4 × 2 design mesh, fraction 0.4). A run you start replaces them.'
+      : '<span class="badge cur">Run ' + esc(shownRun) + (shownRunning ? ', running' : '') + '</span> These views show a run of the service.' +
+        (shownSetup && shownSetup.material_design === 'rate' ? ' <b>Sensitivity evaluation at fixed density — not an optimized layout.</b>' : shownSetup && shownSetup.material_design === 'free' ? ' Optimized layout.' : '')) + esc(note);
+  }
+  function famSetup(problems) {
+    F('setup', problems.length ? problems.length + (problems.length > 1 ? ' entries' : ' entry') + ' to fix' : 'valid', problems.length ? 'warn' : 'ok',
+      problems.length ? 'Fix: ' + problems.map(([e]) => e.name).join(', ') : 'Every entry is within the bounds the program declares.');
+  }
+  function planText(set) {
+    const f = +set.fraction, m = set.material, sp = set.spans;
+    const what = set.material_design === 'rate'
+      ? 'Every density coefficient is pinned at the fraction ' + f + ', so the run takes one step and reports −∂J/∂c for each coefficient; nothing moves.'
+      : 'The design places material filling at most ' + (isFinite(f) ? Math.round(100 * f) : '—') + ' % of the plate to make the load\'s work J least, within at most ' + set.design_iterations + ' iterates.';
+    const meshes = ' Analysis mesh ' + sp + ' × ' + sp / 2 + '; design mesh ' + m + ' × ' + m / 2 + ', so ' + (m + 2) * (m / 2 + 2) + ' density coefficients; curvature by ' + (set.hessian === 'newton' ? 'the first-order expansion (newton)' : 'the BFGS update') + '.';
+    const ratio = sp / m;
+    const warn = isFinite(ratio) && ratio < 2 ? ' Each design span covers fewer than two analysis spans, so the optimizer may exploit the analysis error.' : '';
+    return '<b>' + esc(what) + '</b>' + esc(meshes) + (warn ? ' <span class="reason">' + esc(warn) + '</span>' : '');
+  }
+  ['show-points', 'show-outline', 'show-supports'].forEach(id => $(id).addEventListener('change', () => shown && drawMaterial(shown)));
+  // redraw the canvas in the colours of a theme the viewer changes
+  if (window.matchMedia) window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => shown && drawMaterial(shown));
+  new MutationObserver(() => shown && drawMaterial(shown)).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+
+  tolerance = EMB.tolerance;
+  show(EMB.results, EMB.source);
+  const drawCover = () => drawMaterial(EMB.results, $('cover'), { points: false, outline: false, supports: true });
+  drawCover();
+  if (window.matchMedia) window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', drawCover);
+  new MutationObserver(drawCover).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+  const QUESTIONS = [
+    [{ fraction: 0.25 }, 'Where does the material go when there is less of it?', 'fraction 0.25 instead of 0.4, everything else at the defaults. Compare the layout and J with the recorded example.'],
+    [{ spans: 16, material: 8 }, 'Does a finer design mesh change the layout?', 'Design mesh 8 × 4 and analysis mesh 16 × 8, keeping two analysis spans per design span. Without a length law the finer design mesh changes the problem, not only its resolution. Takes longer than the default.'],
+    [{ material_design: 'rate' }, 'How fast would J fall if each coefficient grew, at uniform density?', 'material_design = rate pins every coefficient at the fraction; one step reports −∂J/∂c per coefficient in the table of density coefficients.'],
+    [{ hessian: 'newton' }, 'Does the Newton Hessian reach the design in fewer iterates?', 'hessian = newton at the defaults; compare the iterate count and the stop test with the recorded 45 BFGS iterates.'],
+  ];
+  $('ov-questions').innerHTML = QUESTIONS.map(([, q, d], k) => '<div class="q"><span class="qt">' + esc(q) + '</span><span class="qd">' + esc(d) +
+    '</span><button type="button" class="plain" data-question="' + k + '">Set it up</button></div>').join('');
+  $('ov-questions').addEventListener('click', ev => {
+    const b = ev.target.closest('[data-question]');
+    if (!b) return;
+    const [set, q] = QUESTIONS[+b.dataset.question];
+    const fresh = {};
+    panel.schema.entries.forEach(e => { fresh[e.name] = e.name in set ? set[e.name] : e.default; });
+    B.store.set('cantilever-setup', fresh);
+    panel.build();
+    $('setup-applied').hidden = false;
+    $('setup-applied').textContent = 'Set up for “' + q + '” Nothing has run; review the entries, then press Run on the Run tab.';
+    if (window.Fam) { window.Fam.select('setup'); window.scrollTo({ top: 0 }); }
+  });
+  panel.build();
+
+  // the coarray images: a choice from 1 to the service's limit, shown only where the limit exceeds one
+  function imagesControl(most) {
+    most = Math.floor(+most || 1);
+    $('images-box').hidden = most < 2;
+    if (most < 2) return;
+    const chosen = Math.max(1, Math.min(most, Math.floor(+B.store.get('cantilever-images') || 1)));
+    $('images').innerHTML = Array.from({ length: most }, (_, i) => i + 1).map(n =>
+      '<label><input type="radio" name="images" value="' + n + '"' + (n === chosen ? ' checked' : '') + '> ' + n + '</label>').join('');
+    $('images-limit').textContent = 'the machine allows ' + most;
+  }
+  $('images').addEventListener('change', e => B.store.set('cantilever-images', +e.target.value));
+  const chosenImages = () => { const r = document.querySelector('#images input:checked'); return $('images-box').hidden || !r ? 1 : +r.value; };
+
+  runner = B.runner({ server: SERVER, program: 'cantilever', panel,
+    ids: { run: 'run', stop: 'run-stop', reset: 'reset', bar: 'run-bar', said: 'run-said', out: 'run-out', source: 'schema-source' },
+    onSchema: d => { panel.setSchema({ program: d.program, entries: d.entries }, d.limits); imagesControl(d.limits && d.limits.images); },
+    extra: () => (chosenImages() > 1 ? { images: chosenImages() } : {}),
+    onState: (k, v) => {
+      if (k === 'connector') { F('connector', v.ok ? 'available · entries read live' : /^unavailable/.test(v.text) ? v.text : 'unavailable: ' + v.text, v.ok ? 'ok' : 'warn', v.said); if (!v.ok) F('run', 'unavailable'); }
+      else if (k === 'started') { if (!$('setup-applied').hidden) $('setup-applied').textContent = 'Run ' + v.id + ' was started with this setup.'; const all = runSetups(); all[v.id] = v.setup; const ks = Object.keys(all); if (ks.length > 20) delete all[ks[0]]; B.store.set('cantilever-run-setups', all); }
+      else if (k === 'run') {
+        if (!v || v.state === 'none') F('run', 'none yet');
+        else if (v.state === 'starting') F('run', 'starting…', 'info');
+        else if (v.state === 'not started') F('run', 'not started: ' + (v.code || 'error'), 'warn');
+        else if (v.program && v.program !== 'cantilever') { if (v.state === 'running') F('run', 'service busy with another program', 'warn', 'The service is running ' + v.program + ' (' + v.id + '); it runs one program at a time.'); else F('run', 'no run of this application', null, 'The service\'s last run was ' + v.program + ' (' + v.id + ', ' + v.state + ').'); }
+        else F('run', v.state + ' · ' + v.id + (v.state === 'running' ? ' · iterate ' + (v.design_iterates || 0) : ''), { running: 'info', finished: 'ok' }[v.state] || 'warn');
+      }
+    },
+    onResults: (found, r, ended) => {
+      if (!found.records) return;
+      tolerance = null;
+      const tail = (r.tail || []).join('\n');
+      $('run-out').innerHTML = '<details' + (ended && r.state !== 'finished' ? ' open' : '') + '><summary>The log\'s last lines</summary><pre class="code">' + esc(tail) + '</pre></details>';
+      show(found, 'Run ' + r.id + (ended ? '' : ', running'));
+    } });
+  runner.start();
+})();
+</script>
+<script>
+(function () {
+  'use strict';
+  const B = window.Bench, $ = B.$;
+  B.typeset(document.getElementById('s9'));
+
+  // Figure 3: the least exponent p* = max{2/(1 - nu), 4/(1 + nu)} that keeps the penalized law realizable
+  const nus = Array.from({ length: 99 }, (_, i) => +(i * 0.005).toFixed(3));
+  B.lineChart($('f3-chart'), {
+    title: 'Least exponent p* by (9)', unit: 'p', xName: 'ν', xs: nus,
+    series: [{ ys: nus.map(v => 2 / (1 - v)), label: '2/(1 − ν)' }, { ys: nus.map(v => 4 / (1 + v)), label: '4/(1 + ν)', cls: 's2' }],
+    hline: { y: 3, label: 'the program: p = 3', align: 'start', below: true },
+    marks: [{ x: 0.3, label: 'ν = 0.3' }],
+  });
+
+  // Figure 5: linear solves in each block for one Newton step, full Hessian against Hessian-vector products
+  const sup = s => s.replace(/[0-9-]/g, c => '⁰¹²³⁴⁵⁶⁷⁸⁹'['0123456789'.indexOf(c)] || '⁻');
+  const sci = v => { const e = Math.floor(Math.log10(v)); return (v / Math.pow(10, e)).toFixed(1) + ' × 10' + sup(String(e)); };
+  function f5() {
+    const m = +$('f5-m').value, k = +$('f5-k').value, n = (m + 2) * (m / 2 + 2);
+    const full = 2 * n, hvp = 2 * k, top = Math.max(full, hvp);
+    $('f5-m-out').textContent = m; $('f5-k-out').textContent = k;
+    const x0 = 180, span = 360, w = v => Math.max(2, span * v / top);
+    const row = (y, cls, name, v) => '<text x="' + (x0 - 10) + '" y="' + (y + 17) + '" text-anchor="end">' + name + '</text>' +
+      '<rect class="' + cls + '" x="' + x0 + '" y="' + y + '" width="' + w(v).toFixed(1) + '" height="26" rx="3"/>' +
+      '<text class="v" x="' + (x0 + w(v) + 8).toFixed(1) + '" y="' + (y + 17) + '">' + v + ' solves</text>';
+    $('f5-bars').innerHTML = row(20, 'b1', 'full Hessian, 2n', full) + row(76, 'b2', 'Hessian-vector products, 2k', hvp);
+    $('f5-read').textContent = 'n = ' + n + ' density coefficients. The full Hessian takes ' + full + ' solves a block, then a dense subproblem costing about ' +
+      sci(Math.pow(n, 3)) + ' operations; Hessian-vector products take ' + hvp + ' solves a block' + (k >= n ? ', no fewer than the full Hessian at this k.' : '.');
+  }
+  ['f5-m', 'f5-k'].forEach(id => $(id).addEventListener('input', f5));
+  f5();
+})();
+</script>
+</body></html>

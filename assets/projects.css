@@ -1,0 +1,188 @@
+/* Computational Projects: the catalogue's rules, scoped to main.cp and drawn from the site's colour variables, so that every skin and theme applies. */
+.cp { --surface: var(--card); --accent: var(--robust); --accent-wash: var(--robust-tint); --warn: var(--reliable); --warn-wash: var(--reliable-tint); --off: var(--muted);
+  --wash: color-mix(in srgb, var(--robust-tint) 45%, var(--card)); --cream: color-mix(in srgb, var(--reliable-tint) 55%, var(--card)); --check: color-mix(in srgb, var(--robust-tint) 55%, var(--card));
+  --sans: var(--prose); }
+.cp a:focus-visible, .cp button:focus-visible, .cp input:focus-visible, .cp select:focus-visible, .cp textarea:focus-visible, .cp summary:focus-visible {outline: 2px solid var(--accent); outline-offset: 2px;}
+.cp h3 {font-size: 17px; margin: 0 0 4px;}
+.cp .hint {color: var(--muted); font-size: 14px;}
+.cp .note {border-left: 3px solid var(--rule); padding: 6px 12px; color: var(--ink-2); font-size: 14.5px; margin: 12px 0;}
+.cp .note.warn {border-color: var(--warn); background: var(--warn-wash);}
+.cp .filters {display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1.4fr); gap: 12px 20px; align-items: end; margin: 16px 0 6px;}
+@media (max-width: 760px) {
+.cp .filters {grid-template-columns: minmax(0, 1fr);}
+}
+.cp label.f {display: block; font-size: 13.5px; color: var(--ink-2); font-weight: 500;}
+.cp input[type=search], .cp select, .cp textarea, .cp input[type=text] {width: 100%; font: inherit; font-size: 15px; color: var(--ink); background: var(--surface); border: 1px solid var(--rule); border-radius: 6px; padding: 7px 10px; margin-top: 4px;}
+.cp textarea {font-family: var(--mono); font-size: 13px; min-height: 8em;}
+.cp fieldset.tasks {border: 0; margin: 0; padding: 0;}
+.cp fieldset.tasks legend {font-size: 13.5px; color: var(--ink-2); font-weight: 500; padding: 0; margin-bottom: 4px;}
+.cp .chips {display: flex; flex-wrap: wrap; gap: 6px;}
+.cp .chips label {display: inline-flex; align-items: center; gap: 6px; font-size: 14px; border: 1px solid var(--rule); border-radius: 999px; padding: 4px 10px; background: var(--surface); cursor: pointer;}
+.cp .chips input {margin: 0; accent-color: var(--accent);}
+.cp .count {font-size: 14px; color: var(--ink-2); margin: 8px 0 0;}
+.cp .gallery {list-style: none; padding: 0; margin: 14px 0 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 14px;}
+.cp .app {background: var(--surface); border: 1px solid var(--rule); border-radius: 8px; padding: 16px 18px; display: flex; flex-direction: column; gap: 8px;}
+.cp .app.unavailable {background: transparent; border-style: dashed;}
+.cp .app .sys {font-size: 12.5px; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); font-weight: 600;}
+.cp .app p {margin: 0; font-size: 14.5px; color: var(--ink-2);}
+.cp .tags {display: flex; flex-wrap: wrap; gap: 6px;}
+.cp .tag {font-size: 12.5px; padding: 1px 8px; border-radius: 999px; background: var(--accent-wash); color: var(--accent);}
+.cp .status {font-size: 12.5px; font-weight: 600;}
+.cp .status.off {color: var(--off);}
+.cp .links {display: flex; flex-wrap: wrap; gap: 8px 14px; margin-top: auto; padding-top: 6px; font-size: 14.5px;}
+.cp .links .ext::after {content: " ↗";}
+.cp details.sec {font-size: 14px;}
+.cp details.sec summary {cursor: pointer; color: var(--ink-2);}
+.cp details.sec ul {margin: 6px 0 0; padding-left: 18px;}
+.cp .empty {background: var(--surface); border: 1px dashed var(--rule); border-radius: 8px; padding: 20px; text-align: center; color: var(--ink-2);}
+.cp button, .cp .btn {font: inherit; font-size: 14px; color: var(--ink); background: var(--surface); border: 1px solid var(--rule); border-radius: 6px; padding: 6px 12px; cursor: pointer; text-decoration: none; display: inline-block;}
+.cp button.primary {background: var(--accent); border-color: var(--accent); color: var(--surface);}
+.cp button:disabled {opacity: .55; cursor: not-allowed;}
+.cp .scroll {overflow-x: auto;}
+.cp table {border-collapse: collapse; width: 100%; font-size: 14px; background: var(--surface);}
+.cp th, .cp td {text-align: left; padding: 7px 10px; border-bottom: 1px solid var(--rule); vertical-align: top;}
+.cp th {font-size: 12.5px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); font-weight: 600;}
+.cp button.linkish code {white-space: nowrap;}
+.cp td code, .cp .mono {font-family: var(--mono); font-size: 12.5px;}
+.cp .arch {display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin: 10px 0;}
+@media (max-width: 760px) {
+.cp .arch {grid-template-columns: minmax(0, 1fr);}
+}
+.cp .arch div {background: var(--surface); border: 1px solid var(--rule); border-radius: 8px; padding: 12px 14px; font-size: 14.5px; color: var(--ink-2);}
+.cp .arch b {color: var(--ink); display: block; font-size: 15.5px;}
+.cp .form {display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 16px; background: var(--surface); border: 1px solid var(--rule); border-radius: 8px; padding: 14px 16px;}
+.cp .form .wide {grid-column: 1 / -1;}
+@media (max-width: 760px) {
+.cp .form {grid-template-columns: minmax(0, 1fr);}
+}
+.cp .msg {font-size: 14px; min-height: 1.4em;}
+.cp .msg.bad {color: #b3261e;}
+.cp .bar {display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 10px 0;}
+.cp .sr {position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap;}
+.cp button.linkish {background: none; border: 0; padding: 0; color: var(--accent); text-decoration: underline; cursor: pointer;}
+.cp .gallery {display: block; margin: 18px 0 0;}
+.cp .app {display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 0; padding: 0; overflow: hidden; margin: 0 0 20px; border-radius: 10px;}
+.cp .app > figure {margin: 0; background: var(--wash); border-right: 1px solid var(--rule); display: flex; flex-direction: column;}
+.cp .app > figure .pic {flex: 1; display: flex; align-items: center; justify-content: center; padding: 14px; min-height: 220px;}
+.cp .app > figure img {display: block; width: 100%; height: auto; max-height: 360px; object-fit: contain; border-radius: 6px; background: #fff;}
+.cp .app > figure figcaption {font-size: 13px; line-height: 1.45; color: var(--ink-2); padding: 0 16px 14px;}
+.cp .kind {display: inline-block; font-size: 11.5px; font-weight: 600; letter-spacing: .05em; text-transform: uppercase; padding: 1px 8px; border-radius: 999px; margin-right: 6px; background: var(--cream); color: var(--warn); border: 1px solid var(--rule);}
+.cp .kind.rec {color: var(--accent); background: var(--accent-wash);}
+.cp .app .body {padding: 20px 22px; display: flex; flex-direction: column; gap: 10px;}
+.cp .app h3 {font-size: 21px;}
+.cp .app .body > p {font-size: 15px;}
+.cp .cta {display: inline-block; background: var(--accent); color: #fff; border-radius: 6px; padding: 8px 14px; text-decoration: none; font-weight: 500; font-size: 15px;}
+.cp .cta:hover {filter: brightness(1.08);}
+.cp .pending {flex: 1; display: flex; align-items: center; justify-content: center; text-align: center; color: var(--muted); font-size: 15px; border: 1px dashed var(--rule); border-radius: 6px; margin: 14px; min-height: 220px; background: var(--bg);}
+.cp .app.unavailable {border-style: solid;}
+.cp details.prov {font-size: 13px; color: var(--ink-2);}
+.cp details.prov dl {margin: 6px 0 0; display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 2px 10px;}
+.cp details.prov dt {color: var(--muted);}
+.cp details.prov dd {margin: 0; overflow-wrap: anywhere;}
+@media (max-width: 800px) {
+.cp .app {grid-template-columns: minmax(0, 1fr);}
+.cp .app > figure {border-right: 0; border-bottom: 1px solid var(--rule);}
+.cp .app > figure .pic {min-height: 0;}
+}
+.cp details.tech-flow > summary {cursor: pointer; font-size: 22px; font-weight: 600; padding: 6px 0; border-bottom: 1px solid var(--rule);}
+.cp .app[hidden] {display: none;}
+.cp .discover {background: var(--wash); border: 1px solid var(--rule); border-radius: 10px; padding: 14px 16px; margin: 12px 0 8px; display: grid; gap: 10px;}
+.cp .discover input[type=search] {font-size: 16px;}
+.cp .facet {border: 0; margin: 0; padding: 0;}
+.cp .facet legend {font-size: 13px; font-weight: 600; color: var(--ink-2); padding: 0; margin-bottom: 4px;}
+.cp .facet .chips label {font-size: 13.5px; padding: 3px 10px;}
+.cp .facet .chips label:has(input:checked) {border-color: var(--accent); background: var(--accent-wash);}
+.cp .facet .n {color: var(--muted); font-size: 12px;}
+.cp .more > summary {cursor: pointer; font-size: 14px; color: var(--accent);}
+.cp .more[open] > summary {margin-bottom: 8px;}
+.cp .more #facets-more {display: grid; gap: 10px;}
+.cp .group-h {margin: 6px 0 -4px; font-size: 12px; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); font-weight: 600;}
+.cp .chips-active {display: flex; flex-wrap: wrap; gap: 6px; align-items: center; min-height: 4px;}
+.cp .chip-x {font-size: 13px; padding: 3px 10px; border-radius: 999px; background: var(--accent-wash); border: 1px solid var(--accent); color: var(--accent);}
+.cp .concepts {background: var(--cream); border: 1px solid var(--rule); border-radius: 8px; padding: 8px 14px; margin: 8px 0; font-size: 14px;}
+.cp .concepts dt, .cp .gloss dt {font-weight: 600;}
+.cp .concepts dd, .cp .gloss dd {margin: 0 0 6px; color: var(--ink-2);}
+.cp .gloss {display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 10px 18px; margin: 0;}
+.cp .gloss > div {background: var(--surface); border: 1px solid var(--rule); border-radius: 8px; padding: 10px 12px; font-size: 14.5px;}
+.cp .guides {display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; align-items: start;}
+@media (max-width: 900px) {
+.cp .guides {grid-template-columns: minmax(0, 1fr);}
+}
+.cp .guide {background: var(--cream); border: 1px solid var(--rule); border-radius: 10px; padding: 10px 14px; font-size: 14.5px;}
+.cp .guide > summary {cursor: pointer; display: flex; flex-direction: column; gap: 2px;}
+.cp .guide > summary b {font-size: 17px;}
+.cp .guide > summary span {color: var(--ink-2);}
+.cp .guide ol {padding-left: 18px; margin: 10px 0;}
+.cp .guide li {margin-bottom: 8px;}
+.cp .guide .q {font-style: italic;}
+.cp dl.meta {margin: 0; display: grid; gap: 2px; font-size: 13.5px;}
+.cp dl.meta > div {display: grid; grid-template-columns: 9.5rem minmax(0, 1fr); gap: 8px;}
+.cp dl.meta dt {color: var(--muted);}
+.cp dl.meta dd {margin: 0;}
+@media (max-width: 480px) {
+.cp dl.meta > div {grid-template-columns: minmax(0, 1fr); gap: 0;}
+}
+.cp .guide2 {display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 6px;}
+@media (max-width: 480px) {
+.cp .guide2 {grid-template-columns: minmax(0, 1fr);}
+}
+.cp .guide2 ul, .cp ul.ev {margin: 4px 0 0; padding-left: 18px;}
+.cp ul.ev li {margin-bottom: 8px;}
+.cp .app:focus {outline: 2px solid var(--accent); outline-offset: 2px;}
+.cp .app > figure .pic {flex: none; align-items: flex-start;}
+@media (min-width: 801px) {
+.cp .app > figure {position: relative;}
+.cp .app > figure .pic {position: sticky; top: 8px;}
+}
+.cp .byline {margin: 10px 0 0; font-size: 14px; color: var(--muted);}
+.cp .lock {display: inline-block; font-size: 11px; font-weight: 600; letter-spacing: .05em; text-transform: uppercase; padding: 0 7px; border-radius: 999px; border: 1px solid var(--warn); color: var(--warn); vertical-align: 1px; text-decoration: none;}
+.cp a.priv {color: var(--ink-2);}
+.cp .access {background: var(--warn-wash); border-left: 3px solid var(--warn); padding: 8px 12px; border-radius: 0 6px 6px 0; font-size: 14px; color: var(--ink-2);}
+.cp .cta-row {display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: center;}
+.cp .cta-row .hint {font-size: 13px;}
+.cp button.danger {color: #9b2c1f; border-color: #d8b2ac;}
+.cp .confirm {border: 1px solid var(--warn); background: var(--warn-wash); border-radius: 8px; padding: 10px 14px; margin: 10px 0;}
+.cp .confirm p {margin: 0 0 8px;}
+.cp .tech-h {font-size: 15px; margin: 18px 0 6px;}
+.cp pre.json {white-space: pre-wrap; background: var(--surface); border: 1px solid var(--rule); border-radius: 6px; padding: 10px; max-height: 24em; overflow: auto; font-size: 12.5px;}
+.cp code.wrap {word-break: break-all;}
+.cp td.acts {white-space: nowrap;}
+.cp #run-detail:focus {outline: none;}
+.cp #run-detail h3 {margin-top: 18px;}
+.cp .run-meta {margin: 8px 0;}
+.cp .label-btn:focus-visible, .cp label.btn:focus-visible {outline: 2px solid var(--accent); outline-offset: 2px;}
+.cp #st-tools {flex-wrap: wrap; gap: 8px;}
+.cp .scroll {position: relative;}
+@media (max-width: 600px) {
+.cp td.acts {white-space: normal;}
+.cp td.acts button {margin: 2px 0;}
+}
+.cp .gloss {grid-template-columns: minmax(0, 1fr);}
+.cp .gloss > div {background: var(--surface);}
+.cp .gloss dd {text-align: justify; text-justify: inter-word; hyphens: auto; -webkit-hyphens: auto;}
+.cp .gloss > div:nth-child(even) {background: var(--check);}
+@media (min-width: 680px) {
+.cp .gloss {grid-template-columns: repeat(2, minmax(0, 1fr));}
+.cp .gloss > div:nth-child(even) {background: var(--surface);}
+.cp .gloss > div:nth-child(4n+2), .cp .gloss > div:nth-child(4n+3) {background: var(--check);}
+}
+@media (min-width: 1000px) {
+.cp .gloss {grid-template-columns: repeat(3, minmax(0, 1fr));}
+.cp .gloss > div:nth-child(4n+2), .cp .gloss > div:nth-child(4n+3) {background: var(--surface);}
+.cp .gloss > div:nth-child(even) {background: var(--check);}
+}
+.cp .msg.bad, .cp button.danger { color: var(--bad); }
+.cp button.danger { border-color: color-mix(in srgb, var(--bad) 45%, var(--rule)); }
+.cp .cta { color: var(--on-robust); }
+.cp a:not(.cta):not(.btn) { color: var(--accent); }
+.cp .app > figure img { background: var(--plate); }
+.cp .app { box-shadow: var(--shadow); }
+.cp .band__head p { color: var(--ink-2); max-width: 72ch; }
+.cp .byline { margin: 0; }
+.cp .sect { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: .95rem; }
+.cp .sect a { text-decoration: none; }
+.cp .sect a:hover { text-decoration: underline; }
+.cp details.tech-flow > summary { border-bottom: 0; }
+.cp h3 { font-size: 17px; margin: 0 0 4px; }
+.cp dl.meta dd, .cp details.prov dd { color: var(--ink); }
+.cp .app h3 { font-size: 21px; }
