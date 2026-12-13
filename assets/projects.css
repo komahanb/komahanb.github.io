@@ -64,7 +64,7 @@
 .cp .app {display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 0; padding: 0; overflow: hidden; margin: 0 0 20px; border-radius: 10px;}
 .cp .app > figure {margin: 0; background: var(--wash); border-right: 1px solid var(--rule); display: flex; flex-direction: column;}
 .cp .app > figure .pic {flex: 1; display: flex; align-items: center; justify-content: center; padding: 14px; min-height: 220px;}
-.cp .app > figure img {display: block; width: 100%; height: auto; max-height: 360px; object-fit: contain; border-radius: 6px; background: #fff;}
+.cp .app > figure img, .cp .app > figure video {display: block; width: 100%; height: auto; max-height: 360px; object-fit: contain; border-radius: 6px; background: #fff;}
 .cp .app > figure figcaption {font-size: 13px; line-height: 1.45; color: var(--ink-2); padding: 0 16px 14px;}
 .cp .kind {display: inline-block; font-size: 11.5px; font-weight: 600; letter-spacing: .05em; text-transform: uppercase; padding: 1px 8px; border-radius: 999px; margin-right: 6px; background: var(--cream); color: var(--warn); border: 1px solid var(--rule);}
 .cp .kind.rec {color: var(--accent); background: var(--accent-wash);}
@@ -175,7 +175,7 @@
 .cp button.danger { border-color: color-mix(in srgb, var(--bad) 45%, var(--rule)); }
 .cp .cta { color: var(--on-robust); }
 .cp a:not(.cta):not(.btn) { color: var(--accent); }
-.cp .app > figure img { background: var(--plate); }
+.cp .app > figure img, .cp .app > figure video { background: var(--plate); }
 .cp .app { box-shadow: var(--shadow); }
 .cp .band__head p { color: var(--ink-2); max-width: 72ch; }
 .cp .byline { margin: 0; }

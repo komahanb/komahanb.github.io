@@ -78,9 +78,12 @@
   function card(a) {
     const off = a.status !== 'available', c = a.cover, priv = isPrivate(a), ex = a.external;
         const fig = c
-      ? '<figure><div class="pic"><img src="' + esc(c.file) + '" width="' + c.width + '" height="' + c.height + '" alt="' + esc(c.alt) + '" loading="lazy" decoding="async"></div>' +
+      ? '<figure><div class="pic">' + (c.video
+          // a recorded animation: muted and looped, played while the card is in view; the poster is its first frame
+          ? '<video src="' + esc(c.video) + '" poster="' + esc(c.poster || c.file) + '" width="' + c.width + '" height="' + c.height + '" muted loop playsinline preload="none" aria-label="' + esc(c.alt) + '"></video>'
+          : '<img src="' + esc(c.file) + '" width="' + c.width + '" height="' + c.height + '" alt="' + esc(c.alt) + '" loading="lazy" decoding="async">') + '</div>' +
         '<figcaption><span class="kind' + (c.kind === 'Program output' ? '' : ' rec') + '">' + esc(c.kind) + '</span>' + esc(c.caption) +
-        '<details class="prov"><summary>How this picture was made</summary><dl>' +
+        '<details class="prov"><summary>How this ' + (c.video ? 'animation' : 'picture') + ' was made</summary><dl>' +
         [['Application', extLink(c.provenance.source_artifact, esc(a.title), priv)], ['View', esc(c.provenance.view)], ['Data', esc(c.provenance.data)],
          ['Captured', esc(c.provenance.captured)], ['Method', esc(c.provenance.method)]].map(([k, v]) => '<dt>' + k + '</dt><dd>' + v + '</dd>').join('') + '</dl></details></figcaption></figure>'
       : '<figure><div class="pending" role="img" aria-label="' + esc(a.cover_pending || 'No cover') + '">' + esc(a.cover_pending || 'No cover') + '</div></figure>';
@@ -107,6 +110,18 @@
       run + guide + ev + secs + '</div></article>';
   }
   $('gallery').innerHTML = APPS.map(card).join('');
+  // the recorded animations play while their card is in view, and stay on their poster where motion is reduced
+  (() => {
+    const videos = [...$('gallery').querySelectorAll('video')];
+    const still = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (still) { videos.forEach(v => { v.controls = true; }); return; }
+    if (!('IntersectionObserver' in window)) { videos.forEach(v => { v.preload = 'auto'; v.autoplay = true; v.play().catch(() => {}); }); return; }
+    const seen = new IntersectionObserver(es => es.forEach(e => {
+      const v = e.target;
+      if (e.isIntersecting) { v.preload = 'auto'; v.play().catch(() => { v.controls = true; }); } else v.pause();
+    }), { threshold: 0.25 });
+    videos.forEach(v => seen.observe(v));
+  })();
 
   // ---------------- update: cards, counts, chips, glossary matches ----------------
   function update(announce) {
