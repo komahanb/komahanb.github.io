@@ -371,7 +371,7 @@
       most: num(n, /most iterates,\s*(\d+)/),
       stationarity: num(n, /\|dJ\/ds \+ A\^T mu\| is\s*([-+0-9.Ee]+)/),
       tau: num(n, /mu\| is\s*\S+ against the tolerance\s*([-+0-9.Ee]+)/),
-      largest: num(n, /the largest inequality\s*([-+0-9.Ee]+)/),
+      largest: num(n, /the largest (?:inequality|violation)\s*([-+0-9.Ee]+)/),
       leastMu: num(n, /the least mu_k \|A_k\|\s*([-+0-9.Ee]+)/),
       complementarity: num(n, /the largest \|mu_k c_k\|\s*([-+0-9.Ee]+)/),
       tauJ: num(n, /against the tolerance of J\s*([-+0-9.Ee]+)/)
