@@ -137,7 +137,7 @@
     FACETS.forEach(f => state[f.id].forEach(v => active.push([f.id, v, f.label + ': ' + label(f.id, v)])));
     $('chips').innerHTML = active.map(([f, v, t]) => '<button type="button" class="chip-x" data-f="' + esc(f) + '" data-v="' + esc(v) + '" aria-label="Remove filter ' + esc(t) + '">' + esc(t) + ' <span aria-hidden="true">×</span></button>').join('') +
       (active.length ? '<button type="button" class="linkish" id="clear-all">Clear all</button>' : '');
-    $('count').textContent = n + ' of ' + APPS.length + ' projects shown';
+    $('count').textContent = n + ' of ' + APPS.length + ' applications shown';
     $('empty').hidden = n > 0;
     // concepts: the glossary entries the query names (definitions, not application support)
     const qs = terms(state.q);
