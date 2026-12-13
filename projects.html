@@ -20,15 +20,12 @@
   <p class="lede">Simulators and applications built on one simulation framework, from an aircraft and a spacecraft to a helicopter rotor, an aeroelastic wing section, a cantilever, a decaying vortex and a nonlinear oscillator. They share its Newton solvers and, for time-dependent problems, its time integrators. Where an application computes derivatives, they come from tangents, adjoints or constraint multipliers.</p>
   <p class="byline">By <span id="author"></span> &middot; updated <span id="updated"></span></p>
   <p class="hero-note">Every picture and result shown here comes from recorded output. Each application opens on this website with its recorded results, and running a new case needs the owner&rsquo;s solver service.</p>
-  <nav class="sect" aria-label="Sections of the page"><a href="#start-h">Start with a question</a><a href="#applications">Applications</a><a href="#studies">Studies</a><a href="#runs">Runs</a><a href="#glossary-h">Glossary</a><a href="#technical">Technical details</a></nav>
+  <nav class="sect" aria-label="Sections of the page"><a href="#applications">Applications</a><a href="#studies">Studies</a><a href="#runs">Runs</a><a href="#glossary-h">Glossary</a><a href="#technical">Technical details</a></nav>
 </div></section>
 
-<section class="band band--a" aria-labelledby="start-h"><div class="wrap">
-<div class="band__head"><h2 id="start-h">Start with a question</h2><p class="hint" id="guides-note"></p></div>
-<div id="guides" class="guides"></div>
-</div></section>
+<div hidden><p id="guides-note"></p><div id="guides"></div></div>
 
-<section class="band band--b" aria-labelledby="applications"><div class="wrap">
+<section class="band band--a" aria-labelledby="applications"><div class="wrap">
 <div class="band__head"><h2 id="applications">Applications</h2></div>
 <div class="discover" role="search" aria-label="Find applications">
 <label class="f" for="q">Search applications
@@ -49,7 +46,7 @@
 <p class="hint">Each picture was produced by the application itself, from its recorded results or the program&rsquo;s output. Its caption and &ldquo;How this picture was made&rdquo; say which, and when it was captured.</p>
 </div></section>
 
-<section class="band band--a" aria-labelledby="studies"><div class="wrap">
+<section class="band band--b" aria-labelledby="studies"><div class="wrap">
 <div class="band__head"><h2 id="studies">Studies</h2>
 <p>A study is an experiment plan: a scientific question and a configuration for one application. Saving one runs nothing. It is not submitted to the service, and its configuration is not checked against the application&rsquo;s declared entries. A study plans a run in the application, or records what you intend to compare.</p></div>
 <p class="note warn"><b>Stored in this browser only.</b> Studies are not uploaded or shared, and clearing your site data removes them. Download or copy the JSON to keep them.</p>
@@ -77,7 +74,7 @@
 <details class="sec"><summary>Studies as JSON</summary><textarea id="st-out" readonly aria-label="Studies as JSON"></textarea></details>
 </div></section>
 
-<section class="band band--b" aria-labelledby="runs"><div class="wrap">
+<section class="band band--a" aria-labelledby="runs"><div class="wrap">
 <div class="band__head"><h2 id="runs">Runs</h2>
 <p>Run records catalogued here, each identified by its application and run id. There are two kinds: <b>embedded examples</b>, whose results live in an application page, and <b>recorded solver output</b>, data extracted from a run&rsquo;s own output. Each record lists what it contains and what is missing. A lookup finds only these records, not a live service history.</p></div>
 <div class="filters">
@@ -97,13 +94,13 @@
 <div id="run-detail" tabindex="-1"></div>
 </div></section>
 
-<section class="band band--a" aria-labelledby="glossary-h"><div class="wrap">
+<section class="band band--b" aria-labelledby="glossary-h"><div class="wrap">
 <div class="band__head"><h2 id="glossary-h">Glossary</h2>
 <p class="hint">Short definitions of the concepts used in the filters and cards. A term listed here is not a claim that every application uses it.</p></div>
 <dl class="gloss" id="glossary"></dl>
 </div></section>
 
-<section class="band band--b" aria-label="Technical details" id="technical"><div class="wrap">
+<section class="band band--a" aria-label="Technical details" id="technical"><div class="wrap">
 <details class="tech-flow">
 <summary>Technical details</summary>
 <div class="arch">
